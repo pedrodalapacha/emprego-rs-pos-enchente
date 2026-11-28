@@ -1,14 +1,14 @@
-"""Testes de integração: precisam do container PostgreSQL no ar.
+"""Testes de integração do schema: precisam do container PostgreSQL no ar.
 
-Se o banco não estiver acessível, os testes são PULADOS (aparecem como "s"),
-não reprovados. Tudo o que é inserido aqui é desfeito no fim (rollback).
+Se o banco não estiver acessível, os testes são PULADOS (aparecem como "s").
+Usam códigos fictícios (conftest.py) e desfazem tudo no fim (force_rollback).
 """
 
 import psycopg
 import pytest
+from conftest import MUNICIPIO_TESTE, SUBCLASSE_TESTE
 
-from emprego_rs.config import ErroConfiguracao
-from emprego_rs.db import aplicar_migracoes, conectar
+from emprego_rs.db import aplicar_migracoes
 
 pytestmark = pytest.mark.integracao
 
@@ -18,19 +18,14 @@ TABELAS_ESPERADAS = {
     "fato_emprego_mensal",
     "fato_estoque_rais",
     "fato_empresas_mensal",
+    "qualidade_emprego_sem_subclasse",
     "schema_migrations",
 }
 
-
-@pytest.fixture(scope="module")
-def conn():
-    try:
-        conexao = conectar(autocommit=True)
-    except (ErroConfiguracao, psycopg.OperationalError) as erro:
-        pytest.skip(f"Banco indisponível: {erro}")
-    aplicar_migracoes(conexao)
-    yield conexao
-    conexao.close()
+INSERIR_FATO = """
+    INSERT INTO fato_emprego_mensal (competencia, cod_municipio, subclasse, admissoes, desligamentos)
+    VALUES (%s, %s, %s, %s, %s)
+"""
 
 
 def test_rodar_migracoes_de_novo_nao_faz_nada(conn):
@@ -52,48 +47,39 @@ def test_versao_e_18(conn):
     assert int(versao) // 10000 == 18
 
 
-def _inserir_dimensoes_teste(conn):
-    conn.execute(
-        "INSERT INTO dim_municipio (cod_ibge, nome, grupo) VALUES (4314902, 'Município Teste', 'calamidade')"
-    )
-    conn.execute(
-        """
-        INSERT INTO dim_cnae VALUES
-        ('4711302', 'Subclasse teste', '47113', 'Classe teste', '471', 'Grupo teste',
-         '47', 'Divisão teste', 'G', 'Seção teste')
-        """
-    )
-
-
-def test_saldo_e_cod_ibge6_sao_calculados(conn):
-    # force_rollback=True: no fim do bloco tudo é desfeito, o banco fica limpo.
+def test_saldo_e_cod_ibge6_sao_calculados(conn, inserir_dimensoes_teste):
     with conn.transaction(force_rollback=True):
-        _inserir_dimensoes_teste(conn)
-        conn.execute(
-            """
-            INSERT INTO fato_emprego_mensal (competencia, cod_municipio, subclasse, admissoes, desligamentos)
-            VALUES ('2024-05-01', 4314902, '4711302', 10, 7)
-            """
-        )
-        saldo = conn.execute("SELECT saldo FROM fato_emprego_mensal").fetchone()[0]
+        inserir_dimensoes_teste(conn)
+        conn.execute(INSERIR_FATO, ("2024-05-01", MUNICIPIO_TESTE, SUBCLASSE_TESTE, 10, 7))
+        saldo = conn.execute(
+            "SELECT saldo FROM fato_emprego_mensal WHERE cod_municipio = %s", (MUNICIPIO_TESTE,)
+        ).fetchone()[0]
         cod6 = conn.execute(
-            "SELECT cod_ibge6 FROM dim_municipio WHERE cod_ibge = 4314902"
+            "SELECT cod_ibge6 FROM dim_municipio WHERE cod_ibge = %s", (MUNICIPIO_TESTE,)
         ).fetchone()[0]
     assert saldo == 3
-    assert cod6 == 431490
+    assert cod6 == MUNICIPIO_TESTE // 10
 
 
 @pytest.mark.parametrize(
     "comando",
     [
         # grupo fora da lista permitida
-        "INSERT INTO dim_municipio (cod_ibge, nome, grupo) VALUES (4314902, 'X', 'xyz')",
+        f"INSERT INTO dim_municipio (cod_ibge, nome, grupo) VALUES ({MUNICIPIO_TESTE}, 'X', 'xyz')",
         # município fora do RS (3550308 = São Paulo)
         "INSERT INTO dim_municipio (cod_ibge, nome) VALUES (3550308, 'X')",
         # percentual acima de 100
-        "INSERT INTO dim_municipio (cod_ibge, nome, pct_pop_atingida) VALUES (4314902, 'X', 120)",
+        f"INSERT INTO dim_municipio (cod_ibge, nome, pct_pop_atingida) VALUES ({MUNICIPIO_TESTE}, 'X', 120)",
+        # município "ignorado" não pode ter grupo de tratamento
+        "UPDATE dim_municipio SET grupo = 'calamidade' WHERE cod_ibge = 4399999",
         # hierarquia CNAE incoerente (classe não começa pela subclasse)
-        "INSERT INTO dim_cnae VALUES ('4711302','s','99999','c','999','g','99','d','G','s')",
+        "INSERT INTO dim_cnae (subclasse, desc_subclasse, classe, desc_classe, grupo, desc_grupo,"
+        " divisao, desc_divisao, secao, desc_secao)"
+        " VALUES ('0000002','s','99999','c','999','g','99','d','G','s')",
+        # subclasse antiga do CAGED não pode estar marcada como vigente
+        "INSERT INTO dim_cnae (subclasse, desc_subclasse, classe, desc_classe, grupo, desc_grupo,"
+        " divisao, desc_divisao, secao, desc_secao, vigente, origem)"
+        " VALUES ('0000002','s','00000','c','000','g','00','d','A','s', true, 'CAGED_LEGADO')",
     ],
 )
 def test_check_bloqueia_dado_invalido(conn, comando):
@@ -102,42 +88,59 @@ def test_check_bloqueia_dado_invalido(conn, comando):
             conn.execute(comando)
 
 
-def test_competencia_precisa_ser_dia_1(conn):
+def test_municipio_ignorado_existe_e_esta_marcado(conn):
+    linha = conn.execute(
+        "SELECT cod_ibge6, ignorado, grupo FROM dim_municipio WHERE cod_ibge = 4399999"
+    ).fetchone()
+    assert linha == (439999, True, None)
+
+
+def test_competencia_precisa_ser_dia_1(conn, inserir_dimensoes_teste):
     with pytest.raises(psycopg.errors.CheckViolation):
         with conn.transaction(force_rollback=True):
-            _inserir_dimensoes_teste(conn)
-            conn.execute(
-                """
-                INSERT INTO fato_emprego_mensal (competencia, cod_municipio, subclasse, admissoes, desligamentos)
-                VALUES ('2024-05-15', 4314902, '4711302', 1, 0)
-                """
-            )
+            inserir_dimensoes_teste(conn)
+            conn.execute(INSERIR_FATO, ("2024-05-15", MUNICIPIO_TESTE, SUBCLASSE_TESTE, 1, 0))
 
 
-def test_chave_estrangeira_bloqueia_municipio_inexistente(conn):
+def test_chave_estrangeira_bloqueia_municipio_inexistente(conn, inserir_dimensoes_teste):
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         with conn.transaction(force_rollback=True):
-            conn.execute(
-                """
-                INSERT INTO fato_emprego_mensal (competencia, cod_municipio, subclasse, admissoes, desligamentos)
-                VALUES ('2024-05-01', 4300001, '4711302', 1, 0)
-                """
-            )
+            inserir_dimensoes_teste(conn)
+            conn.execute(INSERIR_FATO, ("2024-05-01", 4399979, SUBCLASSE_TESTE, 1, 0))
 
 
 def test_rais_exige_municipio_e_secao(conn):
-    # Desde a 002, totais estaduais não ficam na tabela (saem da view):
-    # município e seção são obrigatórios.
+    # Desde a 002, totais estaduais não ficam na tabela (saem da view).
     with pytest.raises(psycopg.errors.NotNullViolation):
         with conn.transaction(force_rollback=True):
             conn.execute("INSERT INTO fato_estoque_rais (ano, vinculos) VALUES (2023, 100)")
 
 
-def test_rais_nao_duplica_mesmo_recorte(conn):
+def test_rais_nao_duplica_mesmo_recorte(conn, inserir_dimensoes_teste):
     with pytest.raises(psycopg.errors.UniqueViolation):
         with conn.transaction(force_rollback=True):
-            _inserir_dimensoes_teste(conn)
+            inserir_dimensoes_teste(conn)
             for _ in range(2):
                 conn.execute(
-                    "INSERT INTO fato_estoque_rais (ano, cod_municipio, secao, vinculos) VALUES (2023, 4314902, 'C', 1)"
+                    "INSERT INTO fato_estoque_rais (ano, cod_municipio, secao, vinculos) VALUES (2023, %s, 'C', 1)",
+                    (MUNICIPIO_TESTE,),
                 )
+
+
+def test_total_rs_inclui_movimentacoes_sem_subclasse(conn, inserir_dimensoes_teste):
+    # Competência fictícia (2099) para não somar com dados reais.
+    with conn.transaction(force_rollback=True):
+        inserir_dimensoes_teste(conn)
+        conn.execute(INSERIR_FATO, ("2099-01-01", MUNICIPIO_TESTE, SUBCLASSE_TESTE, 10, 4))
+        conn.execute(
+            """
+            INSERT INTO qualidade_emprego_sem_subclasse
+                (competencia, cod_municipio, subclasse_original, admissoes, desligamentos)
+            VALUES ('2099-01-01', 4399999, '9999999', 3, 1)
+            """
+        )
+        linha = conn.execute(
+            "SELECT admissoes, desligamentos, saldo, saldo_sem_subclasse FROM vw_emprego_rs_mensal"
+            " WHERE competencia = '2099-01-01'"
+        ).fetchone()
+    assert linha == (13, 5, 8, 2)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import polars as pl
 import psycopg
 
 from emprego_rs import PASTA_SQL
@@ -49,6 +50,33 @@ def listar_migracoes(pasta: Path = PASTA_SQL) -> list[Path]:
             )
         vistos[numero] = arquivo.name
     return sorted(arquivos, key=lambda a: a.name)
+
+
+def criar_temporaria(conn: psycopg.Connection, nome: str, molde: str, colunas: list[str]) -> None:
+    """Cria (ou recria) uma tabela temporária com as colunas e tipos de `molde`.
+
+    Nomes de tabela/coluna vêm sempre do nosso código, nunca de dado externo.
+    """
+    conn.execute(f"DROP TABLE IF EXISTS {nome}")
+    conn.execute(f"CREATE TEMP TABLE {nome} AS SELECT {', '.join(colunas)} FROM {molde} WITH NO DATA")
+
+
+def copiar_dataframe(
+    conn: psycopg.Connection, tabela: str, df: pl.DataFrame, linhas_por_bloco: int = 200_000
+) -> int:
+    """Envia o DataFrame para `tabela` com COPY, em blocos de CSV gerados pelo Polars.
+
+    Em vez de mandar linha a linha (lento em Python), o Polars converte cada
+    bloco inteiro para texto CSV de uma vez (código em Rust, muito rápido) e o
+    psycopg despeja esse texto no COPY. Nulos viram campo vazio, que o COPY
+    em formato CSV entende como NULL.
+    """
+    colunas = ", ".join(df.columns)
+    with conn.cursor().copy(f"COPY {tabela} ({colunas}) FROM STDIN (FORMAT csv)") as copia:
+        for inicio in range(0, df.height, linhas_por_bloco):
+            bloco = df.slice(inicio, linhas_por_bloco)
+            copia.write(bloco.write_csv(include_header=False).encode("utf-8"))
+    return df.height
 
 
 def aplicar_migracoes(conn: psycopg.Connection, pasta: Path = PASTA_SQL) -> list[str]:

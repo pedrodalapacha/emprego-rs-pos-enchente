@@ -23,6 +23,7 @@ import polars as pl
 import psycopg
 
 from emprego_rs import PASTA_DADOS
+from emprego_rs.db import copiar_dataframe, criar_temporaria
 
 URL_BASE = "https://data.rs.gov.br/download/dee-{numero}.csv"
 # Os 21 arquivos vão de dee-5601 (seção 01 = A) até dee-5621 (seção 21 = U).
@@ -217,16 +218,9 @@ def anular_coordenadas_fora_do_rs(municipios: pl.DataFrame) -> tuple[pl.DataFram
 # Carga no PostgreSQL com COPY (idempotente)
 # -----------------------------------------------------------------------------
 def _copiar_para_temporaria(conn: psycopg.Connection, tabela_temp: str, molde: str, df: pl.DataFrame) -> None:
-    """Cria uma tabela temporária com as colunas do molde e despeja o DataFrame com COPY.
-
-    Os nomes de tabela/coluna vêm do nosso código (nunca de dado externo).
-    """
-    colunas = ", ".join(df.columns)
-    conn.execute(f"DROP TABLE IF EXISTS {tabela_temp}")
-    conn.execute(f"CREATE TEMP TABLE {tabela_temp} AS SELECT {colunas} FROM {molde} WITH NO DATA")
-    with conn.cursor().copy(f"COPY {tabela_temp} ({colunas}) FROM STDIN") as copia:
-        for linha in df.iter_rows():
-            copia.write_row(linha)
+    """Cria uma tabela temporária com as colunas do molde e despeja o DataFrame com COPY."""
+    criar_temporaria(conn, tabela_temp, molde, df.columns)
+    copiar_dataframe(conn, tabela_temp, df)
 
 
 def carregar_municipios(conn: psycopg.Connection, municipios: pl.DataFrame) -> int:

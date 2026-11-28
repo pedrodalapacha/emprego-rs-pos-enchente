@@ -7,11 +7,9 @@ do cabeçalho, ponto de milhar, vírgula decimal). Nada aqui depende da internet
 from pathlib import Path
 
 import polars as pl
-import psycopg
 import pytest
+from conftest import MUNICIPIO_TESTE
 
-from emprego_rs.config import ErroConfiguracao
-from emprego_rs.db import aplicar_migracoes, conectar
 from emprego_rs.rais import (
     ErroFormatoRais,
     anular_coordenadas_fora_do_rs,
@@ -130,37 +128,22 @@ def test_coordenada_fora_do_rs_vira_nula():
 
 
 # ------------------------------ carga (banco) --------------------------------
-@pytest.fixture(scope="module")
-def conn():
-    try:
-        conexao = conectar(autocommit=True)
-    except (ErroConfiguracao, psycopg.OperationalError) as erro:
-        pytest.skip(f"Banco indisponível: {erro}")
-    aplicar_migracoes(conexao)
-    yield conexao
-    conexao.close()
-
-
 @pytest.mark.integracao
 def test_carga_duas_vezes_nao_duplica(conn):
-    # Município fictício 4399999, para não se misturar com os dados reais.
+    # Município fictício (ver conftest.py), para não se misturar com os dados reais.
     municipios = pl.DataFrame(
-        {"cod_ibge": [4399999], "nome": ["Teste"], "latitude": [-30.0], "longitude": [-51.0]}
+        {"cod_ibge": [MUNICIPIO_TESTE], "nome": ["Teste"], "latitude": [-30.0], "longitude": [-51.0]}
     )
     estoque = pl.DataFrame(
-        {"ano": [2022, 2023], "cod_municipio": [4399999, 4399999], "secao": ["C", "C"], "vinculos": [10, 12]}
+        {"ano": [2022, 2023], "cod_municipio": [MUNICIPIO_TESTE] * 2, "secao": ["C", "C"], "vinculos": [10, 12]}
     )
+    consulta = "SELECT count(*), sum(vinculos) FROM fato_estoque_rais WHERE cod_municipio = %s"
     with conn.transaction(force_rollback=True):  # tudo é desfeito no fim
         for _ in range(2):
             carregar_municipios(conn, municipios)
             carregar_estoque(conn, estoque)
-        linhas = conn.execute(
-            "SELECT count(*), sum(vinculos) FROM fato_estoque_rais WHERE cod_municipio = 4399999"
-        ).fetchone()
-        assert linhas == (2, 22)
+        assert conn.execute(consulta, (MUNICIPIO_TESTE,)).fetchone() == (2, 22)
 
         # Recarregar com valor novo ATUALIZA em vez de duplicar.
         carregar_estoque(conn, estoque.with_columns(pl.col("vinculos") * 2))
-        assert conn.execute(
-            "SELECT sum(vinculos) FROM fato_estoque_rais WHERE cod_municipio = 4399999"
-        ).fetchone()[0] == 44
+        assert conn.execute(consulta, (MUNICIPIO_TESTE,)).fetchone() == (2, 44)
