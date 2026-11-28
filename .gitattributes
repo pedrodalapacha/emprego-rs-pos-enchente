@@ -1,0 +1,8 @@
+# Normaliza finais de linha: o Git guarda LF e o Windows converte na hora de abrir.
+* text=auto
+# Estes arquivos ficam sempre com LF (o Postgres e o Linux do container preferem).
+*.sql text eol=lf
+*.py  text eol=lf
+*.sh  text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf

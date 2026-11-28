@@ -1,0 +1,55 @@
+# Banco PostgreSQL 18 do projeto.
+# Subir:   docker compose up -d
+# Status:  docker compose ps        (espere aparecer "healthy")
+# Parar:   docker compose stop      (os dados continuam no volume)
+# Apagar TUDO, inclusive os dados:  docker compose down -v
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: emprego-rs-postgres
+    restart: unless-stopped
+    environment:
+      # Os valores vêm do arquivo .env (o Compose lê o .env automaticamente).
+      # O ":?" faz o Compose parar com erro claro se a variável não existir.
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB no .env}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+      TZ: America/Sao_Paulo
+      PGTZ: America/Sao_Paulo
+    ports:
+      # 127.0.0.1 = só o seu PC acessa; o banco não fica exposto na rede Wi-Fi.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18: a imagem oficial guarda os dados em /var/lib/postgresql/18/docker,
+      # por isso o volume é montado em /var/lib/postgresql (e NÃO em .../data, como
+      # nos tutoriais de versões antigas).
+      - pgdata:/var/lib/postgresql
+    # Configuração de memória modesta, porque o PC tem 16 GB e já usa bastante.
+    # Revisamos esses números na Fase 6 (desempenho).
+    command:
+      - postgres
+      - -c
+      - shared_buffers=384MB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - effective_cache_size=1GB
+    # Teto de memória do container: se passar disso, o Docker interrompe o processo.
+    mem_limit: 1536m
+    shm_size: 256m
+    healthcheck:
+      # pg_isready responde "aceitando conexões" quando o banco está pronto.
+      # "$$" é necessário para o Compose não tentar substituir a variável.
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:
+    name: emprego-rs-pgdata
