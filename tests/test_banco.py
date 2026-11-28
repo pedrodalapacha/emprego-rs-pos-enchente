@@ -125,9 +125,19 @@ def test_chave_estrangeira_bloqueia_municipio_inexistente(conn):
             )
 
 
-def test_rais_nao_duplica_total_estadual(conn):
-    # Duas linhas de total estadual (município e seção NULL) para o mesmo ano: deve falhar.
-    with pytest.raises(psycopg.errors.UniqueViolation):
+def test_rais_exige_municipio_e_secao(conn):
+    # Desde a 002, totais estaduais não ficam na tabela (saem da view):
+    # município e seção são obrigatórios.
+    with pytest.raises(psycopg.errors.NotNullViolation):
         with conn.transaction(force_rollback=True):
             conn.execute("INSERT INTO fato_estoque_rais (ano, vinculos) VALUES (2023, 100)")
-            conn.execute("INSERT INTO fato_estoque_rais (ano, vinculos) VALUES (2023, 200)")
+
+
+def test_rais_nao_duplica_mesmo_recorte(conn):
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        with conn.transaction(force_rollback=True):
+            _inserir_dimensoes_teste(conn)
+            for _ in range(2):
+                conn.execute(
+                    "INSERT INTO fato_estoque_rais (ano, cod_municipio, secao, vinculos) VALUES (2023, 4314902, 'C', 1)"
+                )
