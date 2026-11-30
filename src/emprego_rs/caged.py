@@ -68,6 +68,29 @@ def caminho_parquet(ano: int, mes: int, tipo: str) -> Path:
     return PASTA_PARQUET / f"CAGED{tipo}{ano}{mes:02d}_RS.parquet"
 
 
+def meses_entre(inicio: str, fim: str) -> list[tuple[int, int]]:
+    """'202201', '202203' -> [(2022, 1), (2022, 2), (2022, 3)]"""
+    ano, mes = int(inicio[:4]), int(inicio[4:])
+    ano_fim, mes_fim = int(fim[:4]), int(fim[4:])
+    meses = []
+    while (ano, mes) <= (ano_fim, mes_fim):
+        meses.append((ano, mes))
+        ano, mes = (ano + 1, 1) if mes == 12 else (ano, mes + 1)
+    return meses
+
+
+def ultimo_mes_publicado() -> str:
+    """Consulta o FTP do PDET e devolve o mês mais recente publicado (AAAAMM)."""
+    import ftplib
+
+    with ftplib.FTP("ftp.mtps.gov.br", timeout=60, encoding="latin-1") as ftp:
+        ftp.login()
+        ftp.cwd("/pdet/microdados/NOVO CAGED")
+        ano = max(n for n in ftp.nlst() if n.isdigit() and len(n) == 4)
+        ftp.cwd(ano)
+        return max(n for n in ftp.nlst() if n.isdigit() and len(n) == 6)
+
+
 # -----------------------------------------------------------------------------
 # Leitura e recorte do RS
 # -----------------------------------------------------------------------------
