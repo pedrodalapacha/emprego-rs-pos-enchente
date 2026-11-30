@@ -1,0 +1,16 @@
+# Power BI Desktop, formato PBIP (projeto em pastas de texto).
+# Vão para o Git: o .pbip, a pasta *.Report/ e a pasta *.SemanticModel/ (definições em texto/TMDL).
+# NÃO vão para o Git:
+
+# Configurações locais do usuário (caminhos, preferências da máquina)
+**/.pbi/localSettings.json
+
+# Cache com os DADOS importados do banco (pode ser grande e contém os dados)
+**/.pbi/cache.abf
+
+# O .pbix é um arquivo binário único que também guarda os dados importados
+*.pbix
+
+# Temporários e backups do Windows/Office
+~$*
+*.tmp

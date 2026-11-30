@@ -275,6 +275,8 @@ As seções com estoque abaixo de 1.000 em abr/2024 (B, U, T) vêm marcadas como
 
 O Power BI conecta com o usuário `powerbi_leitor`. Ele só tem leitura no esquema `relatorio`; a senha fica no `.env`.
 
+O Power BI importa uma **camada em estrela** criada pela migração 014: dimensões `d_`, fatos `f_` e textos `t_`, montadas sobre as views acima. O passo a passo da conexão, as tabelas, os relacionamentos, as colunas a ocultar, as medidas DAX mínimas e o plano das 6 páginas estão em [`docs/powerbi_modelo.md`](docs/powerbi_modelo.md). O projeto do Power BI (formato PBIP) fica em [`powerbi/`](powerbi/).
+
 ## Fase 5 (planejada): fontes candidatas sobre apoio a empresas e dano
 
 O Apoio Financeiro (MP 1.230/2024) não tem dados públicos por município; o pedido via Lei de Acesso à Informação segue como único caminho para o dado exato. Ele foi **enviado ao MTE em 30/11/2026 pelo Informa.BR** (https://informabr.cgu.gov.br), com o **protocolo 19955.056812/2026-04** e **prazo de resposta até 21/12/2026**. O texto enviado está em `docs/pedido_lai_apoio_financeiro.md`. Para testar o **apoio a empresas** como mecanismo alternativo da recuperação rápida, e ter outra medida de **intensidade do dano**, estas são as fontes possíveis.
@@ -308,11 +310,12 @@ O código 00WI ajuda a localizar a despesa no Portal da Transparência, mas lá 
 ## Estrutura
 
 ```
-sql/            migrações versionadas (001_ a 013_); 008 em diante criam o esquema "relatorio"
+sql/            migrações versionadas (001_ a 014_); 008 em diante criam o esquema "relatorio"
 src/emprego_rs/ código Python reutilizável (configuração, conexão, cargas, estimação)
 scripts/        comandos executáveis (cargas, validação, estimação, atualizar_relatorio.py)
 tests/          testes (pytest), incluindo a estimação em painel sintético com efeito conhecido
-docs/           documentos de apoio (ex.: pedido via Lei de Acesso à Informação)
+docs/           documentos de apoio (guia do modelo do Power BI, pedido via Lei de Acesso à Informação)
+powerbi/        projeto do relatório em Power BI (formato PBIP, sem dados nem senha)
 notebooks/      análise
 data/           dados baixados (fora do Git)
 ```
@@ -340,5 +343,5 @@ O **dicionário de dados** do relatório está no próprio banco: `SELECT * FROM
 
 - **Fase 5 – empresas:** aberturas e baixas de empresas a partir dos dados abertos do CNPJ, com a tabela de conversão dos códigos de município da Receita Federal para o IBGE.
 - **Fase 6 – desempenho:** índices secundários e `EXPLAIN ANALYZE` antes e depois.
-- **Fase 7 – Power BI:** montar o relatório a partir das views do esquema `relatorio`, usando `relatorio.vw_dicionario` como referência.
+- **Fase 7 – Power BI:** a camada `d_`/`f_`/`t_` (migração 014) e o guia `docs/powerbi_modelo.md` estão prontos; falta montar as páginas no Power BI Desktop e salvar o PBIP em `powerbi/`.
 - **Apoio Financeiro por município:** pedido via Lei de Acesso à Informação ao MTE, enviado em 30/11/2026 pelo Informa.BR (protocolo 19955.056812/2026-04, prazo até 21/12/2026; texto em `docs/pedido_lai_apoio_financeiro.md`). Se a resposta trouxer os dados, a hipótese da recuperação poderá ser testada.
