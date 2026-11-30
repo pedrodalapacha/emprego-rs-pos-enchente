@@ -275,6 +275,36 @@ As seções com estoque abaixo de 1.000 em abr/2024 (B, U, T) vêm marcadas como
 
 O Power BI conecta com o usuário `powerbi_leitor`. Ele só tem leitura no esquema `relatorio`; a senha fica no `.env`.
 
+## Fase 5 (planejada): fontes candidatas sobre apoio a empresas e dano
+
+O Apoio Financeiro (MP 1.230/2024) não tem dados públicos por município; o pedido via Lei de Acesso à Informação (`docs/pedido_lai_apoio_financeiro.md`) segue como único caminho para o dado exato. Para testar o **apoio a empresas** como mecanismo alternativo da recuperação rápida, e ter outra medida de **intensidade do dano**, estas são as fontes possíveis.
+
+O levantamento foi feito em 30/11/2026, **sem carregar nada**: só catálogos, cabeçalhos e pequenos trechos lidos por requisições de intervalo (HTTP `Range`).
+
+| Fonte | Formato e acesso | Granularidade | Período | Tamanho | Liga com nossas tabelas? |
+|---|---|---|---|---|---|
+| **BNDES: operações indiretas automáticas** (dadosabertos.bndes.gov.br) | CSV com `;`, Windows-1252; atualizado em 11/11/2026 | Uma linha por operação: **código IBGE do município (7 dígitos)**, data, valor, produto, **instrumento "BNDES EMERGENCIAL – RIO GRANDE DO SUL"**, setor CNAE, porte; nome do cliente e **CNPJ parcialmente mascarado** | 2002 a set/2026, **ordenado por data** | 1,21 GB (dá para baixar só o trecho de mai/2024 a 2025) | **Sim, direto pelo código IBGE.** CNPJ só por aproximação. **Melhor candidata.** |
+| BNDES: operações não automáticas (mesmo portal) | CSV | Operações diretas, por cliente | idem | 20 MB | A conferir (dicionário de dados disponível) |
+| **Auxílio Reconstrução** (Portal da Transparência / CGU) | ZIP com um CSV; um único arquivo consolidado de 10/07/2025 | Uma linha **por família beneficiária**: mês, **código SIAFI do município** (não é o IBGE), nº de pessoas, valor (R$ 5.100) e dados pessoais | mai/2024 em diante | 7,6 MB zipado, 48 MB aberto | **Sim, agregando por município e mês.** Precisa da tabela SIAFI → IBGE ou do casamento por nome. Os dados pessoais nunca seriam guardados. Medida alternativa de dano às famílias. |
+| Pronampe Gaúcho (transparencia.rs.gov.br, Calamidade Pública 2024) | **Painel de Power BI embutido, sem arquivo para baixar**; ausente em dados.rs.gov.br | Lista de empresas (colunas não verificadas) | jul–dez/2024 (encerrado) | Meta de ~14 mil empresas, R$ 250 milhões em crédito | Só por pedido de acesso à informação (SEFAZ/CAGE ou Banrisul). Com CNPJ, ligaria pela base do CNPJ (Fase 5). |
+| MEI RS Calamidades (mesmo portal) | Painel de Power BI embutido, sem arquivo | Beneficiários MEI, que são pessoas físicas (LGPD) | 2024–2025 | 31.261 MEIs em 95 municípios, R$ 92 milhões | Só agregado por município, via pedido de acesso à informação |
+| "Brasil Unido pelo RS" (Portal da Transparência, ações RS) | Páginas bloqueadas por CAPTCHA para acesso automático; **não verificado** | Os créditos extraordinários para o RS usam o localizador "No Estado do Rio Grande do Sul", ou seja, nível estadual | 2024–2025 | — | Não há indício de quebra por município do Apoio Financeiro. Conferir manualmente no navegador. |
+
+**Ordem sugerida:**
+1. **BNDES Emergencial RS** por município e mês. É aberto, tem código IBGE e é recortável sem baixar o arquivo todo.
+2. **Auxílio Reconstrução** agregado por município, como intensidade do dano às famílias, para comparar com a medida do Ipea.
+3. Pronampe Gaúcho e MEI RS Calamidades, só se os pedidos de acesso à informação forem atendidos.
+
+**Ressalva: o crédito não é aleatório.** As empresas escolhem pedir o crédito e os bancos escolhem aprovar, então quem recebe já difere de quem não recebe: em dano, porte, setor e saúde financeira. Por isso, a relação entre o crédito do BNDES (ou do Pronampe) e a recuperação do emprego por município será **descritiva, não causal**. Ela mostra onde o apoio chegou e como esses municípios evoluíram, mas não quanto do emprego o apoio preservou.
+
+**Relatório do TCU (TC 008.813/2024-8, acompanhamento dos impactos no RS, sessão de 13/8/2025).** Foi lido em busca de dados do Apoio Financeiro por município ou região, e **não tem essa quebra**. As tabelas são por medida provisória, ação orçamentária e modalidade de aplicação, então ele não serve como fonte parcial por município. O relatório confirma detalhes úteis do programa:
+- **ação orçamentária 00WI**, "Apoio Financeiro a Trabalhadores e Pescadores Artesanais Residentes em Áreas em Situação de Calamidade Pública no Rio Grande do Sul";
+- impacto estimado de cerca de **R$ 1,2 bilhão**;
+- pagamento pela Caixa em **8/7 e 5/8/2024**;
+- contrapartida de **manter o empregado por pelo menos quatro meses** (os dois do benefício e os dois seguintes).
+
+O código 00WI ajuda a localizar a despesa no Portal da Transparência, mas lá ela aparece em nível estadual.
+
 ## Estrutura
 
 ```
