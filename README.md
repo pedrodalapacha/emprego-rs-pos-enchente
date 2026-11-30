@@ -8,11 +8,27 @@ Qual foi o impacto da enchente de maio de 2024 no emprego formal do Rio Grande d
 
 **Método principal:** diferença em diferenças. A análise compara os municípios atingidos com os não atingidos, antes e depois de maio de 2024, para separar o efeito da enchente do ciclo econômico nacional.
 
+## Fases do projeto
+
+| Fase | Entrega |
+|---|---|
+| 0 | Estrutura do repositório e banco PostgreSQL 18 (Docker) |
+| 1 | RAIS do portal RS (estoque 2022–2023, hoje só referência) |
+| 2 | Novo CAGED mensal (validado contra o número oficial) e RAIS Vínculos do PDET 2023–2025 |
+| 3 | Municípios atingidos e intensidade (Portaria MIDR nº 1.802/2024 + Nota Técnica IPEA) |
+| 4 | **Views analíticas no PostgreSQL, pensadas para alimentar o relatório:** índice de emprego, setores, atingidos × não atingidos, CLT × estatutários |
+| 5 | Aberturas e baixas de empresas (dados abertos do CNPJ) |
+| 6 | Desempenho do banco (índices, `EXPLAIN ANALYZE`) |
+| 7 | **Relatório em Power BI** + README final |
+
+**Mudança de plano (30/11/2026):** a Fase 7 passou a ser um relatório em **Power BI**, no lugar do Streamlit. O Power BI lê diretamente as views analíticas do PostgreSQL. Por isso, **os cálculos ficam no SQL (Fase 4), não em DAX**: índices, taxas e comparações chegam prontos ao relatório, que só cuida da visualização. Assim, a mesma regra vale para quem consultar o banco por qualquer outra ferramenta, e cada número do relatório pode ser conferido com uma consulta SQL.
+
 ## Fontes de dados (planejadas)
 
 | Fonte | Uso | Fase |
 |---|---|---|
-| RAIS agregada, portal dados.rs.gov.br | estoque anual de vínculos | 1 |
+| RAIS agregada, portal dados.rs.gov.br | estoque anual de vínculos, 2022–2023 (**só referência**) | 1 |
+| RAIS Vínculos, microdados (MTE/PDET) | estoque anual por município, setor e tipo de vínculo, 2023–2025 (**série principal**) | 2 |
 | Novo CAGED, microdados (MTE/PDET) | admissões e desligamentos mensais | 2 |
 | Portaria MIDR nº 1.802/2024 + Nota Técnica IPEA | municípios atingidos e intensidade | 3 |
 | Dados abertos do CNPJ (Receita Federal) | aberturas e baixas de empresas | 5 |
@@ -81,6 +97,57 @@ Conclusão: o próprio MTE subtrai as duas vezes. Mantivemos o valor líquido, m
 
 O arquivo `CAGEDEXC202609` é atípico: tem 69 registros (o normal é de 200 a 350), e 39 deles repetem o arquivo de agosto. Nos outros meses, a repetição entre arquivos consecutivos é de 0 a 5 registros. Isso é compatível com coincidência, porque os microdados não identificam o trabalhador.
 
+## Fase 2: RAIS Vínculos do PDET (estoque 2023–2025)
+
+**Por que a série principal começa em 2023.** Em 2025–2026, o MTE passou a gerar os microdados da RAIS com uma nova ferramenta, a partir dos dados do eSocial (comunicado de 30/12/2025). Os arquivos de 2023, 2024 e 2025 estão nesse **formato novo**. O de 2022 existe só no formato antigo, de dez/2025, sem versão reprocessada (conferido no FTP do PDET em 30/11/2026). Juntar 2022 antigo com 2023+ novo criaria uma quebra de processamento dentro da série. Um exemplo: o formato antigo não marca os vínculos abandonados. Por isso, a série principal de estoque é **2023–2025, toda do PDET no formato novo**.
+- 2022 fica só como referência, na RAIS do portal RS.
+- A evolução mensal antes da enchente vem do **CAGED**, que cobre jan/2022 em diante e bate com o número oficial.
+- 2023 é o ano completo anterior à enchente de maio de 2024.
+
+**Formato real** (arquivo `RAIS_VINC_PUB_SUL.7z`, que cobre PR, SC e RS):
+- um `.COMT` de ~4 GB por ano, em Latin-1, separado por vírgula;
+- 62 colunas, no padrão "<Variável> - Código".
+
+O MTE anunciou uma tabela "de-para" com os nomes novos, mas ela não veio no `.7z` nem está no FTP. O leitor usa 6 colunas, mapeadas a partir do cabeçalho real, e para com erro se algum nome ou código mudar.
+
+**Leitura com pouca memória.** O `.COMT` é aberto numa pasta temporária. O Polars lê em modo *lazy*/*streaming*, só com as colunas necessárias, e filtra o RS e os ativos em 31/12 antes de materializar. Depois o `.COMT` é apagado. Medido em 2023:
+
+| Etapa | Tempo | Pico de memória |
+|---|---|---|
+| Download (654 MB, guardado em cache) | 4 min 34 s | – |
+| Descompactar | ~2 min | – |
+| Ler e filtrar 14,9 milhões de linhas | 9 s | **1,6 GB** |
+
+**Vínculos abandonados.** O formato novo traz o indicador "Vínculo Abandonado": são vínculos que continuam abertos no registro administrativo, mas que o MTE recomenda excluir. No RS, em 2023, eram 29.425. Eles ficam em coluna própria e as views os **excluem por padrão**.
+
+**Grupos de tipo de vínculo** (dicionário oficial da RAIS). O grupo **"tipo CLT"** é o comparável ao Novo CAGED: CLT por prazo indeterminado ou determinado, aprendiz e temporário (códigos 10–25, 50, 55 e 60–75). Ficam fora dele:
+- avulso (40) e diretor (80), que não são vínculo CLT;
+- estatutários (30, 31, 35) e contratos de órgãos públicos (90–97).
+
+O código 999 aparece nos dados (24 vínculos em 2023), mas não está no dicionário; vai para "ignorado".
+
+**Resultado da carga** (`vw_estoque_rais_pdet_rs`, vínculos ativos em 31/12, sem abandonados):
+
+| Ano | Total | Tipo CLT | Estatutários | Abandonados (fora) |
+|---|---|---|---|---|
+| 2023 | 3.198.145 | 2.696.056 | 414.771 | 29.425 |
+| 2024 | 3.250.905 | 2.751.028 | 409.599 | 36.620 |
+| 2025 | 3.326.988 | 2.799.666 | 426.377 | 39.486 |
+
+Conferência com o CAGED: a variação do estoque "tipo CLT" foi de +54.972 em 2024 e +48.638 em 2025. O saldo do CAGED no mesmo período foi de +63.588 e +45.090. As duas fontes medem coisas diferentes (fluxo declarado no mês × estoque declarado no fim do ano), então a diferença é esperada. A comparação detalhada fica para a Fase 4.
+
+Ficam na tabela de qualidade as subclasses 8630505 (229 vínculos em 3 anos) e 9999999 (2 vínculos).
+
+**Diferença com o portal RS em 2023** (estoque do RS em 31/12/2023):
+
+| Fonte | Vínculos | Diferença com o portal |
+|---|---|---|
+| Portal RS (dee-5474) | 3.220.568 | – |
+| PDET, com abandonados | 3.227.570 | **+7.002 (+0,22%)** |
+| PDET, sem abandonados (padrão do projeto) | 3.198.145 | **−22.423 (−0,70%)** |
+
+Por município × seção, 8.123 das 10.437 células são idênticas. A maior diferença está em Porto Alegre, seção O (Administração Pública): +9.591 no PDET. A explicação mais provável é o reprocessamento: o portal foi montado com a versão anterior da RAIS 2023, e o arquivo atual do PDET foi regerado em maio de 2026. Como nenhuma das duas regras (com ou sem abandonados) reproduz o portal, as duas séries **não devem ser misturadas**.
+
 ## Estrutura
 
 ```
@@ -99,12 +166,17 @@ data/           dados baixados (fora do Git)
 - As declarações entregues fora do prazo e as exclusões mudam os números de meses passados. A carga trata os arquivos FOR e EXC (Fase 2). Mas a série é revisada todo mês, e os meses mais recentes ainda vão mudar. Os números deste projeto correspondem à edição de setembro de 2026.
 - Em casos raros, uma célula do CAGED tem valor negativo, por causa de exclusões repetidas nos arquivos do MTE (ver Fase 2). Análises célula a célula devem consultar `vw_qualidade_caged_negativos`.
 - Os códigos de município da Receita Federal são diferentes dos do IBGE e precisam de uma tabela de conversão (Fase 5).
-- **A RAIS do portal RS (dee-5474) só tem 2022 e 2023** (conferido em 27/11/2026). Por isso a comparação entre o saldo do CAGED e a variação do estoque da RAIS só é possível, por enquanto, para 2023.
-- **A RAIS inclui servidores estatutários** (a seção O, Administração Pública, tem cerca de 472 mil vínculos em 2023), e o CAGED não inclui. Na validação da Fase 2, a comparação precisa levar isso em conta.
+- **O estoque anual (RAIS) começa em 2023.** A série principal vem do PDET no formato novo, e 2022 existe só no formato antigo (ver Fase 2). Para 2022 há apenas a referência do portal RS, que não deve ser misturada com o PDET.
+- **A RAIS inclui servidores estatutários** (414.771 vínculos no RS em 2023), e o CAGED não inclui. A RAIS do PDET separa o tipo de vínculo: as comparações com o CAGED usam só o grupo "tipo CLT".
 - **Coordenada errada na fonte:** Pinto Bandeira (4314548) vem no dee-5474 com latitude -54,45 e longitude -29,10, um ponto fora do RS. Trocar as duas também não resolve. A coordenada foi gravada como nula e será preenchida com a lista do IBGE na Fase 3.
 - *(lista atualizada a cada fase)*
 
 ## Próximos passos
 
-- **RAIS 2024 e 2025:** o Ministério do Trabalho já publicou a RAIS 2025. Na Fase 2, verificar no PDET se dá para obter o estoque de 2024 e 2025 por município e seção CNAE no RS, de preferência um arquivo agregado ou os microdados de estabelecimentos, que são menores, e informar o tamanho antes de baixar.
-- **Pinto Bandeira:** preencher a coordenada com a lista oficial do IBGE (Fase 3).
+- **RAIS do PDET:** aplicar a migração 005 e carregar 2023, 2024 e 2025 (`scripts/carregar_rais_pdet.py`).
+- **Fase 3 – Pinto Bandeira:** corrigir a coordenada (hoje nula) com a lista oficial de municípios do IBGE.
+- **Antes da Fase 4 – subclasse 8630505:** aparece de forma consistente no CAGED (134 células, jun/2022 a set/2026) e na RAIS (78 vínculos em 2023). A API do IBGE lista a classe 86305 com as subclasses 01, 02, 03, 04, 06, 07 e 99. O buraco no 05 indica um **código extinto**, o mesmo caso das 24 subclasses antigas já tratadas. Plano:
+  1. Procurar a descrição na CONCLA.
+  2. Incluir 8630505 na `dim_cnae` com `vigente = false`, a hierarquia da classe 86305 (seção Q) e a descrição da CONCLA, ou "Subclasse extinta (descrição não localizada)" se ela não for encontrada.
+  3. Mover as linhas dele de `qualidade_emprego_sem_subclasse` e `qualidade_estoque_rais_sem_subclasse` para as tabelas fato.
+  4. Confirmar que a validação do CAGED continua em 57/57.
