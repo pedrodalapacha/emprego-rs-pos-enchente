@@ -1,0 +1,80 @@
+table f_setor_gap_comparacao
+	lineageTag: c645d600-f094-4ebe-ab64-a013aa04efd5
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: 0cdaf0dc-c8cb-4569-8010-ae0f9ef97fda
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column secao
+		dataType: string
+		isHidden
+		lineageTag: d2e7a8fe-41d0-48f0-bf1b-d62c454fe425
+		summarizeBy: none
+		sourceColumn: secao
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: a7e22feb-fe00-4f9a-804a-d09f5c171e9c
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column gap_alto
+		dataType: double
+		lineageTag: b08d5aea-5f20-4474-8f5f-0ff8e34a6109
+		summarizeBy: sum
+		sourceColumn: gap_alto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gap_controle
+		dataType: double
+		lineageTag: 835c9a1e-9f5d-40a9-ba5f-4316e8ad941d
+		summarizeBy: sum
+		sourceColumn: gap_controle
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column diferenca_gap
+		dataType: double
+		lineageTag: c1b04edb-5249-45df-876c-85900769fbd5
+		summarizeBy: sum
+		sourceColumn: diferenca_gap
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rotulo
+		dataType: string
+		lineageTag: 677eb6f6-bf8b-48ef-81da-a8fa6ac250a2
+		summarizeBy: none
+		sourceColumn: rotulo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio f_setor_gap_comparacao' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_setor_gap_comparacao"]}[Data]
+				in
+				  #"Navegação 1"
+

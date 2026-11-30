@@ -1,0 +1,123 @@
+/// Tabela só para guardar as medidas do relatório.
+table _Medidas
+	lineageTag: 2121292f-08bd-4d35-a0f1-418d421bb019
+
+	measure 'Estoque CLT' = SUM ( f_contexto_mensal[estoque_clt] )
+		formatString: #,0
+		displayFolder: 1. Contexto
+		lineageTag: 594a80ae-d442-47e2-ae13-681be764372e
+
+	measure 'Variação 12 meses (%)' = SELECTEDVALUE ( f_contexto_mensal[var_12m_pct] )
+		formatString: #,0.0
+		displayFolder: 1. Contexto
+		lineageTag: bf0a48d0-9f44-4d3d-ac4a-ff8179278f8f
+
+	measure 'Vínculos RAIS' = SUM ( f_rais_vinculos[vinculos] )
+		formatString: #,0
+		displayFolder: 1. Contexto
+		lineageTag: ff48f1fa-d89d-401b-a58e-e9d7337e2385
+
+	measure 'Vínculos abandonados' = SUM ( f_rais_vinculos[vinculos_abandonados] )
+		formatString: #,0
+		displayFolder: 1. Contexto
+		lineageTag: e7a65570-db2a-4f11-b30f-9549e132cc00
+
+	measure Saldo = SUM ( f_saldo_rs[saldo] )
+		formatString: #,0
+		displayFolder: 2. Choque
+		lineageTag: ef360d78-4fe3-42b9-a15b-954dfe6d84d9
+
+	measure 'Saldo esperado' = SUM ( f_saldo_rs[saldo_esperado] )
+		formatString: #,0
+		displayFolder: 2. Choque
+		lineageTag: 81f5fb55-97ae-4571-8d67-6094481fc25f
+
+	measure 'Desvio acumulado' = SELECTEDVALUE ( f_saldo_rs[desvio_acumulado] )
+		formatString: #,0
+		displayFolder: 2. Choque
+		lineageTag: 427b6e5b-dbb7-452e-9c5c-fae288eb16cd
+
+	measure 'Taxa de saldo (%)' = SELECTEDVALUE ( f_saldo_grupo[taxa_saldo_pct] )
+		formatString: #,0.00
+		displayFolder: 2. Choque
+		lineageTag: 73fd9205-d78b-4ca1-9ac0-450cd941bea1
+
+	measure 'Taxa de admissão (%)' = SELECTEDVALUE ( f_saldo_grupo[taxa_adm_pct] )
+		formatString: #,0.00
+		displayFolder: 2. Choque
+		lineageTag: 9a9c90a0-3f31-4696-856f-77a04d4fb0e6
+
+	measure 'Taxa de desligamento (%)' = SELECTEDVALUE ( f_saldo_grupo[taxa_desl_pct] )
+		formatString: #,0.00
+		displayFolder: 2. Choque
+		lineageTag: 4d96df8a-3476-48bc-8b96-e50dc7c3b031
+
+	measure 'Gap sazonal (pontos)' = SELECTEDVALUE ( f_setor_mensal[gap_sazonal] )
+		formatString: #,0.0
+		displayFolder: 3. Setores
+		lineageTag: d4393482-e05f-402e-8fe4-eeebd782586a
+
+	measure 'Queda máxima (pontos)' = SELECTEDVALUE ( f_setor_recuperacao[queda_max_pts] )
+		formatString: #,0.0
+		displayFolder: 3. Setores
+		lineageTag: 20552821-9ba4-4c83-832d-966d252ba62b
+
+	measure 'Meses até recuperar' = SELECTEDVALUE ( f_setor_recuperacao[meses_ate_recuperar] )
+		formatString: 0
+		displayFolder: 3. Setores
+		lineageTag: 1ea1f4a0-e518-45b8-a142-03dd2895d745
+
+	measure 'Coeficiente (pontos)' = SELECTEDVALUE ( f_estudo_evento[coef] )
+		formatString: #,0.00
+		displayFolder: 4. Efeito
+		lineageTag: 352055a0-60a8-4f67-bb0b-5df5729a390a
+
+	measure 'IC 95% inferior' = SELECTEDVALUE ( f_estudo_evento[ic95_inf_boot] )
+		formatString: #,0.00
+		displayFolder: 4. Efeito
+		lineageTag: 25bd58ac-8e91-4dfa-ad85-41cf59b6b2a0
+
+	measure 'IC 95% superior' = SELECTEDVALUE ( f_estudo_evento[ic95_sup_boot] )
+		formatString: #,0.00
+		displayFolder: 4. Efeito
+		lineageTag: 9cf59b17-6024-46e5-bb66-eef9c5451232
+
+	measure 'Efeito na janela (pontos)' = SELECTEDVALUE ( f_did[coef] )
+		formatString: #,0.00
+		displayFolder: 4. Efeito
+		lineageTag: e747cb09-42e8-4d1f-bdf1-3df864a196de
+
+	measure 'p-valor (WCR)' = SELECTEDVALUE ( f_did[p_valor_wcr] )
+		formatString: 0.000
+		displayFolder: 4. Efeito
+		lineageTag: 0fc0dca0-22e8-45a2-b7b1-5405bed2fdad
+
+	measure 'Pior caso (pontos)' = SELECTEDVALUE ( f_did[pior_caso_pts] )
+		formatString: #,0.00
+		displayFolder: 4. Efeito
+		lineageTag: f47d0b55-31d5-4cd2-b077-31dde969cbfa
+
+	measure 'Pior caso (empregos)' = SELECTEDVALUE ( f_did[pior_caso_empregos] )
+		formatString: #,0
+		displayFolder: 4. Efeito
+		lineageTag: a63f90f2-2bba-4206-a068-4e43876b815d
+
+	measure 'Índice (2023 = 100)' = SELECTEDVALUE ( f_rais_tipo_vinculo[indice_2023] )
+		formatString: #,0.0
+		displayFolder: 5. CLT x estatutários
+		lineageTag: 11823abd-f145-4aec-8064-9b1a7d4c408b
+
+	measure 'Diferença (p.p.)' = SELECTEDVALUE ( f_rais_did_anual[diferenca_pp] )
+		formatString: #,0.00
+		displayFolder: 5. CLT x estatutários
+		lineageTag: bfa3f772-31c0-48c4-af17-6d9d6d4b548e
+
+	column _oculta
+		isHidden
+		isNameInferred
+		sourceColumn: [_oculta]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW("_oculta", BLANK())
+

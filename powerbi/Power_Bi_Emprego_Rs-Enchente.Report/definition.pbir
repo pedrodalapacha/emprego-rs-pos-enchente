@@ -1,0 +1,8 @@
+{
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../Power_Bi_Emprego_Rs-Enchente.SemanticModel"
+    }
+  }
+}

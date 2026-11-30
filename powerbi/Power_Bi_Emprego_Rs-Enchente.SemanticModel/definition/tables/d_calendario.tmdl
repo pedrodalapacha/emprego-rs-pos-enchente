@@ -1,0 +1,107 @@
+table d_calendario
+	lineageTag: 909e8594-4d63-41fc-bca3-0392ef3a411e
+	dataCategory: Time
+
+	column competencia
+		dataType: dateTime
+		isUnique
+		formatString: mmm/yyyy
+		lineageTag: d1e217d1-46d7-4f95-9768-873bbb3bdeeb
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: aaaa373c-0a94-4760-8228-1b0bc42e4dee
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 494b941e-4267-4c56-b320-73af8bf1daa3
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column rotulo_mes
+		dataType: string
+		lineageTag: 91145f90-d723-43f7-8945-cc3cd54b392f
+		summarizeBy: none
+		sourceColumn: rotulo_mes
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eb691482-becd-4953-b151-b55b01965aaa
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column trimestre
+		dataType: string
+		lineageTag: e1b26bd2-9e59-47d6-b7aa-eb830ed83296
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column periodo
+		dataType: string
+		lineageTag: b19625e9-5ddc-4596-ac6e-e3f06d438a02
+		summarizeBy: none
+		sourceColumn: periodo
+		sortByColumn: ordem_periodo
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem_periodo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 504425d4-817e-4184-bdd5-11362c798b83
+		summarizeBy: none
+		sourceColumn: ordem_periodo
+
+		annotation SummarizationSetBy = Automatic
+
+	column meses_desde_choque
+		dataType: int64
+		formatString: 0
+		lineageTag: 279a9878-a465-4c01-bd23-e79fd69d16d1
+		summarizeBy: none
+		sourceColumn: meses_desde_choque
+
+		annotation SummarizationSetBy = Automatic
+
+	column fim_de_ano
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 50e244f3-11a9-4f8f-80b2-ee268d59f769
+		summarizeBy: none
+		sourceColumn: fim_de_ano
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio d_calendario' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "d_calendario"]}[Data]
+				in
+				  #"Navegação 1"
+

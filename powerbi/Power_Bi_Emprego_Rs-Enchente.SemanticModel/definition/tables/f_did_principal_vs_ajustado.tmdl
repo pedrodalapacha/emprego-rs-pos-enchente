@@ -1,0 +1,139 @@
+table f_did_principal_vs_ajustado
+	lineageTag: ec8c245f-969a-41bd-9236-792fa185f56a
+
+	column chave_grupo_estimacao
+		dataType: string
+		isHidden
+		lineageTag: cf04e5b9-e563-4153-aaf5-a68501be005d
+		summarizeBy: none
+		sourceColumn: chave_grupo_estimacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column janela
+		dataType: string
+		lineageTag: bcdd4b13-100a-4029-b880-055e47cbe95a
+		summarizeBy: none
+		sourceColumn: janela
+		sortByColumn: ordem_janela
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem_janela
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b18ad518-7e7d-478b-89aa-b3816a512a0d
+		summarizeBy: none
+		sourceColumn: ordem_janela
+
+		annotation SummarizationSetBy = Automatic
+
+	column coef_principal
+		dataType: double
+		lineageTag: b88d7a19-bc47-4c76-8b24-017986c0c67e
+		summarizeBy: sum
+		sourceColumn: coef_principal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_wcr_principal
+		dataType: double
+		lineageTag: a94c9376-25a1-4f98-8f42-2a3af77a116a
+		summarizeBy: sum
+		sourceColumn: p_wcr_principal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pior_caso_pts_principal
+		dataType: double
+		lineageTag: 7911c912-2dc8-44f0-8694-62dcdafd335a
+		summarizeBy: sum
+		sourceColumn: pior_caso_pts_principal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pior_caso_empregos_principal
+		dataType: double
+		lineageTag: c6d629bb-2f31-4021-9d78-be39cc8a6ceb
+		summarizeBy: sum
+		sourceColumn: pior_caso_empregos_principal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column coef_ajustado_rais
+		dataType: double
+		lineageTag: f80aee77-0e2a-4286-8e18-c78f7b080da2
+		summarizeBy: sum
+		sourceColumn: coef_ajustado_rais
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_wcr_ajustado_rais
+		dataType: double
+		lineageTag: 57828897-f781-4712-93bd-d93d78f9083d
+		summarizeBy: sum
+		sourceColumn: p_wcr_ajustado_rais
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pior_caso_pts_ajustado_rais
+		dataType: double
+		lineageTag: b0e3890e-ba27-44f5-a0a7-3fdf806b226f
+		summarizeBy: sum
+		sourceColumn: pior_caso_pts_ajustado_rais
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pior_caso_empregos_ajustado_rais
+		dataType: double
+		lineageTag: 68bd8fd0-bbac-4e78-9b48-43e1693f0e54
+		summarizeBy: sum
+		sourceColumn: pior_caso_empregos_ajustado_rais
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column diferenca
+		dataType: double
+		lineageTag: 38efb01e-19ae-4794-a469-b50e24ed2e24
+		summarizeBy: sum
+		sourceColumn: diferenca
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mesma_conclusao
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d049230b-3eef-4606-aa2b-9d8978fce423
+		summarizeBy: none
+		sourceColumn: mesma_conclusao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio f_did_principal_vs_ajustado' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_did_principal_vs_ajustado"]}[Data]
+				in
+				  #"Navegação 1"
+

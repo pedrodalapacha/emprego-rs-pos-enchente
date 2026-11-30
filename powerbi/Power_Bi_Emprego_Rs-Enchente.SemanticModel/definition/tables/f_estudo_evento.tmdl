@@ -1,0 +1,122 @@
+table f_estudo_evento
+	lineageTag: d9387f61-bf06-4e2d-8060-6310109e8ee0
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: df309957-823e-4e2c-9924-70b925868339
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column chave_grupo_estimacao
+		dataType: string
+		isHidden
+		lineageTag: 746d88ed-016e-45f3-b733-9d15635ac3f0
+		summarizeBy: none
+		sourceColumn: chave_grupo_estimacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 61a83cbe-1d45-45d0-b06b-c9d50ce98aea
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column meses_desde_choque
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a3a026c-b5b3-4546-a852-69dc6f0d5fd3
+		summarizeBy: none
+		sourceColumn: meses_desde_choque
+
+		annotation SummarizationSetBy = Automatic
+
+	column coef
+		dataType: double
+		lineageTag: e17f7c93-790f-4ce3-aba7-f8b75e49deb9
+		summarizeBy: sum
+		sourceColumn: coef
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_inf_boot
+		dataType: double
+		lineageTag: f8dfa1d8-eafa-4449-83cb-119157dedd57
+		summarizeBy: sum
+		sourceColumn: ic95_inf_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_sup_boot
+		dataType: double
+		lineageTag: 1ca55695-b96f-412c-a13d-75b4386b43e5
+		summarizeBy: sum
+		sourceColumn: ic95_sup_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column empregos_equivalentes
+		dataType: double
+		lineageTag: 4d014e9f-1e02-4ba2-a21d-576a7490ef43
+		summarizeBy: sum
+		sourceColumn: empregos_equivalentes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic_exclui_zero
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 59f9b02b-570e-4830-9d85-1013b3055d66
+		summarizeBy: none
+		sourceColumn: ic_exclui_zero
+
+		annotation SummarizationSetBy = Automatic
+
+	column ic95_inf_analitico
+		dataType: double
+		isHidden
+		lineageTag: 43e00d5e-1510-4f91-b659-f223799f14a6
+		summarizeBy: sum
+		sourceColumn: ic95_inf_analitico
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_sup_analitico
+		dataType: double
+		isHidden
+		lineageTag: 39eaa749-2ee4-4606-abf2-60e613a63ac8
+		summarizeBy: sum
+		sourceColumn: ic95_sup_analitico
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_estudo_evento' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_estudo_evento"]}[Data]
+				in
+				  #"Navegação 1"
+

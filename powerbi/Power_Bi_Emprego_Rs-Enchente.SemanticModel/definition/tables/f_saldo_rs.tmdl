@@ -1,0 +1,90 @@
+table f_saldo_rs
+	lineageTag: 74e2723c-26e4-4b30-8707-1c4bf6073c2d
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 9f0c635b-3113-428b-94f2-8a5200cf8ac5
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column admissoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 6cd5b7ba-8239-4aa5-8d78-438fe982bab5
+		summarizeBy: sum
+		sourceColumn: admissoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column desligamentos
+		dataType: int64
+		formatString: 0
+		lineageTag: cc96eebc-2196-4f43-b65c-11264e81a0d7
+		summarizeBy: none
+		sourceColumn: desligamentos
+
+		annotation SummarizationSetBy = Automatic
+
+	column saldo
+		dataType: int64
+		formatString: 0
+		lineageTag: 34a35480-63fd-4cc7-8d9f-d8514a7d7a2e
+		summarizeBy: sum
+		sourceColumn: saldo
+
+		annotation SummarizationSetBy = Automatic
+
+	column saldo_esperado
+		dataType: double
+		lineageTag: 783bf8fe-7a96-49c7-8add-d8f71a6725e9
+		summarizeBy: sum
+		sourceColumn: saldo_esperado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column desvio
+		dataType: double
+		lineageTag: c102989f-4169-478d-b539-206f6cad28c1
+		summarizeBy: sum
+		sourceColumn: desvio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column desvio_acumulado
+		dataType: double
+		lineageTag: d92b1c2b-ace1-42e0-982f-c2243d581c32
+		summarizeBy: sum
+		sourceColumn: desvio_acumulado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column destaque
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 31825773-ae12-4510-b0c7-63daa9f13ced
+		summarizeBy: none
+		sourceColumn: destaque
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio f_saldo_rs' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_saldo_rs"]}[Data]
+				in
+				  #"Navegação 1"
+

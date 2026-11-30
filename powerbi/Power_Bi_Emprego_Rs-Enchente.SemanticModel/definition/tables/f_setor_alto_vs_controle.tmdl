@@ -1,0 +1,173 @@
+table f_setor_alto_vs_controle
+	lineageTag: e74e1af0-814a-4405-b7a0-4160a6e03cf6
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: 0a025eba-12b4-4208-83c2-907994ed0880
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column secao
+		dataType: string
+		isHidden
+		lineageTag: e14b072a-5f00-40ed-81a7-080924f5e581
+		summarizeBy: none
+		sourceColumn: secao
+
+		annotation SummarizationSetBy = Automatic
+
+	column estoque_abr24_alto
+		dataType: double
+		lineageTag: 319a4c21-8678-4c47-8349-9f0aefac3341
+		summarizeBy: sum
+		sourceColumn: estoque_abr24_alto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column estoque_abr24_controle
+		dataType: double
+		lineageTag: 0bcef9df-d2d3-484b-a04d-0161bb27e777
+		summarizeBy: sum
+		sourceColumn: estoque_abr24_controle
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column amostra_pequena
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: abf34540-9d40-4724-8c3a-2cb42c4cc51a
+		summarizeBy: none
+		sourceColumn: amostra_pequena
+
+		annotation SummarizationSetBy = Automatic
+
+	column sem_queda_no_choque_alto
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 368e2bc4-6247-4a6d-aa92-70ae026fdaec
+		summarizeBy: none
+		sourceColumn: sem_queda_no_choque_alto
+
+		annotation SummarizationSetBy = Automatic
+
+	column sem_queda_no_choque_controle
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1cfd2b11-8121-45c9-900c-f1d5a004af33
+		summarizeBy: none
+		sourceColumn: sem_queda_no_choque_controle
+
+		annotation SummarizationSetBy = Automatic
+
+	column queda_max_alto
+		dataType: double
+		lineageTag: a479ae83-30e7-4cd5-8fad-b32560a5beb9
+		summarizeBy: sum
+		sourceColumn: queda_max_alto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column queda_max_controle
+		dataType: double
+		lineageTag: 720a43fc-dc9e-4d24-b869-9ffaaf620f52
+		summarizeBy: sum
+		sourceColumn: queda_max_controle
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column diferenca_queda_pts
+		dataType: double
+		lineageTag: ef243980-63a9-462b-b561-51c860ff2e74
+		summarizeBy: sum
+		sourceColumn: diferenca_queda_pts
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mes_do_minimo_alto
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: da803d65-4928-4abf-a34c-2b7970c6c0ad
+		summarizeBy: none
+		sourceColumn: mes_do_minimo_alto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column mes_do_minimo_controle
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 638a4f3e-78dc-475c-a192-bc29f47f2c21
+		summarizeBy: none
+		sourceColumn: mes_do_minimo_controle
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column meses_ate_recuperar_alto
+		dataType: int64
+		formatString: 0
+		lineageTag: fa1eaa4d-4d1d-4fc6-81eb-40cd6b284b44
+		summarizeBy: sum
+		sourceColumn: meses_ate_recuperar_alto
+
+		annotation SummarizationSetBy = Automatic
+
+	column meses_ate_recuperar_controle
+		dataType: int64
+		formatString: 0
+		lineageTag: 6a1a9037-f141-451a-940f-ec51740193e3
+		summarizeBy: sum
+		sourceColumn: meses_ate_recuperar_controle
+
+		annotation SummarizationSetBy = Automatic
+
+	column recuperado_alto
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 92d1d595-0d8c-4e40-acbc-5f3c94e93ef8
+		summarizeBy: none
+		sourceColumn: recuperado_alto
+
+		annotation SummarizationSetBy = Automatic
+
+	column recuperado_controle
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 47415c03-4033-49fc-9a6d-04cd0312d6d9
+		summarizeBy: none
+		sourceColumn: recuperado_controle
+
+		annotation SummarizationSetBy = Automatic
+
+	column rotulo
+		dataType: string
+		lineageTag: a6f0a552-46e2-48db-9e87-37d1805d9279
+		summarizeBy: none
+		sourceColumn: rotulo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio f_setor_alto_vs_controle' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_setor_alto_vs_controle"]}[Data]
+				in
+				  #"Navegação 1"
+

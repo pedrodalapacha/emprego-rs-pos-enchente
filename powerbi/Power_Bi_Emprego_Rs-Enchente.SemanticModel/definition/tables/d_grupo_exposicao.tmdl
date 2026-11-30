@@ -1,0 +1,65 @@
+table d_grupo_exposicao
+	lineageTag: b31f6e14-5ee5-447f-95fe-08101cebe4a0
+
+	column grupo_exposicao
+		dataType: string
+		lineageTag: 3e488997-59ba-463a-b809-a7b4a45b8d14
+		summarizeBy: none
+		sourceColumn: grupo_exposicao
+
+		annotation SummarizationSetBy = Automatic
+
+	column rotulo
+		dataType: string
+		lineageTag: 9e38c8bf-a3a5-435a-bf37-0387c66e30a9
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column rotulo_curto
+		dataType: string
+		lineageTag: 87d347e4-8700-4a39-8ef8-b5b80d25cad1
+		summarizeBy: none
+		sourceColumn: rotulo_curto
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a669d383-9240-4733-8031-7cc3eda15d07
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column e_total
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f020e242-ef26-442a-b97c-56eb75d86a6d
+		summarizeBy: none
+		sourceColumn: e_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column definicao
+		dataType: string
+		lineageTag: 7f0f403f-826b-44f6-b264-643f357ced2f
+		summarizeBy: none
+		sourceColumn: definicao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio d_grupo_exposicao' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "d_grupo_exposicao"]}[Data]
+				in
+				  #"Navegação 1"
+

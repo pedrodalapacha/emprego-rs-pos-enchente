@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Power_Bi_Emprego_Rs-Enchente"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dc21eb42-bdcb-4cab-a695-7f11b7e73002"
+  }
+}

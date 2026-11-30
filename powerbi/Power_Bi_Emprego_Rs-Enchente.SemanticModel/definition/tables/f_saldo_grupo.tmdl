@@ -1,0 +1,103 @@
+table f_saldo_grupo
+	lineageTag: a4785970-3a1c-47f7-b6d9-e1f891d693bc
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: d8ceb272-bce5-4bcd-baa1-aeb6880659d3
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column grupo_exposicao
+		dataType: string
+		isHidden
+		lineageTag: a0eda1cc-1074-432b-86d6-f522b58984c1
+		summarizeBy: none
+		sourceColumn: grupo_exposicao
+
+		annotation SummarizationSetBy = Automatic
+
+	column admissoes
+		dataType: double
+		lineageTag: 66e5b2ef-5cd4-4a10-a7d9-3aaf7f2cdf3c
+		summarizeBy: sum
+		sourceColumn: admissoes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column desligamentos
+		dataType: double
+		lineageTag: 4eea3af1-426d-4861-8f5d-e7c0a0a254ea
+		summarizeBy: sum
+		sourceColumn: desligamentos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column saldo
+		dataType: double
+		lineageTag: 7160c98d-e971-4542-88db-9c9649d092cc
+		summarizeBy: sum
+		sourceColumn: saldo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column estoque_mes_anterior
+		dataType: double
+		lineageTag: 4a8012a5-f431-425d-8904-988ecfc2e067
+		summarizeBy: sum
+		sourceColumn: estoque_mes_anterior
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taxa_saldo_pct
+		dataType: double
+		lineageTag: bc1bab9f-bf90-4055-b058-ad264e7c4fcc
+		summarizeBy: sum
+		sourceColumn: taxa_saldo_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taxa_adm_pct
+		dataType: double
+		lineageTag: 5b0e18ee-7c0b-4851-9dfd-7f61c8f37df9
+		summarizeBy: sum
+		sourceColumn: taxa_adm_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taxa_desl_pct
+		dataType: double
+		lineageTag: af331a69-0e35-47d0-a103-fa73cd09d27a
+		summarizeBy: sum
+		sourceColumn: taxa_desl_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_saldo_grupo' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_saldo_grupo"]}[Data]
+				in
+				  #"Navegação 1"
+

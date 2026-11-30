@@ -1,0 +1,70 @@
+table f_rais_vinculos
+	lineageTag: 80335c8f-177e-4cae-9a53-c758e2c40887
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: a336812d-6db1-465e-b253-d6e08a76d4cd
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cod_municipio
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 735044dc-ce78-4eeb-be6c-43e1588b7066
+		summarizeBy: none
+		sourceColumn: cod_municipio
+
+		annotation SummarizationSetBy = Automatic
+
+	column secao
+		dataType: string
+		isHidden
+		lineageTag: e3dc0657-9e2b-4938-974c-948a43e7ceb0
+		summarizeBy: none
+		sourceColumn: secao
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		isHidden
+		lineageTag: 9c52713c-5f5d-4b70-a3e1-a6c40c3c8a85
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column vinculos
+		dataType: int64
+		formatString: 0
+		lineageTag: b10e430e-563c-4944-9b94-7cd140249131
+		summarizeBy: sum
+		sourceColumn: vinculos
+
+		annotation SummarizationSetBy = Automatic
+
+	column vinculos_abandonados
+		dataType: int64
+		formatString: 0
+		lineageTag: 13318916-5a01-42c4-9e54-c0540ced47da
+		summarizeBy: sum
+		sourceColumn: vinculos_abandonados
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio f_rais_vinculos' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_rais_vinculos"]}[Data]
+				in
+				  #"Navegação 1"
+

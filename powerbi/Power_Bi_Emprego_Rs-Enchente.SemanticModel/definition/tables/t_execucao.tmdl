@@ -1,0 +1,50 @@
+table t_execucao
+	lineageTag: 5e3ede00-e7d3-4283-a5bd-e16cc1cf5a64
+
+	column executado_em
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c67bf78b-02ed-4420-829d-f332abd8796d
+		summarizeBy: none
+		sourceColumn: executado_em
+
+		annotation SummarizationSetBy = Automatic
+
+	column repeticoes_bootstrap
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c8c74d4-be73-4715-8f9f-c0b59c92d8bb
+		summarizeBy: sum
+		sourceColumn: repeticoes_bootstrap
+
+		annotation SummarizationSetBy = Automatic
+
+	column segundos
+		dataType: double
+		lineageTag: 36d040de-e26b-465d-8a48-c7f70b2da517
+		summarizeBy: sum
+		sourceColumn: segundos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column observacao
+		dataType: string
+		lineageTag: 15219403-0e3d-4dfd-a944-7e22b510975c
+		summarizeBy: none
+		sourceColumn: observacao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio t_execucao' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "t_execucao"]}[Data]
+				in
+				  #"Navegação 1"
+
+	annotation PBI_ResultType = Table
+

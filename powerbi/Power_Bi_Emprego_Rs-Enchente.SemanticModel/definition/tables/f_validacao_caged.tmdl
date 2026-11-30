@@ -1,0 +1,107 @@
+table f_validacao_caged
+	lineageTag: bfbb3ee2-3689-4077-87cb-b4df48fe856f
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 5c78a1b2-6852-4cb0-a36d-4bab87415f4b
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column admissoes
+		dataType: int64
+		formatString: 0
+		lineageTag: ae0103dd-844a-4412-9c99-a89925d52959
+		summarizeBy: sum
+		sourceColumn: admissoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column desligamentos
+		dataType: int64
+		formatString: 0
+		lineageTag: 7fe2c089-1b9c-44ad-b6c7-6ca124abc734
+		summarizeBy: none
+		sourceColumn: desligamentos
+
+		annotation SummarizationSetBy = Automatic
+
+	column saldo
+		dataType: int64
+		formatString: 0
+		lineageTag: cf3debc3-6d20-4aa6-b2bc-a0bea75e661f
+		summarizeBy: sum
+		sourceColumn: saldo
+
+		annotation SummarizationSetBy = Automatic
+
+	column admissoes_oficial
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b780dbf-84a5-4c03-859e-455c922a4ae2
+		summarizeBy: sum
+		sourceColumn: admissoes_oficial
+
+		annotation SummarizationSetBy = Automatic
+
+	column desligamentos_oficial
+		dataType: int64
+		formatString: 0
+		lineageTag: de180f35-f221-469b-be56-98853d370730
+		summarizeBy: sum
+		sourceColumn: desligamentos_oficial
+
+		annotation SummarizationSetBy = Automatic
+
+	column saldo_oficial
+		dataType: int64
+		formatString: 0
+		lineageTag: 90d11afa-c255-4209-a7a0-04785042ba16
+		summarizeBy: sum
+		sourceColumn: saldo_oficial
+
+		annotation SummarizationSetBy = Automatic
+
+	column dif_admissoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 6bd1f8c6-3883-42f5-b3c1-8aae593c91ce
+		summarizeBy: sum
+		sourceColumn: dif_admissoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column dif_desligamentos
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c99e506-db8a-45bb-b890-ee1f68c7f687
+		summarizeBy: sum
+		sourceColumn: dif_desligamentos
+
+		annotation SummarizationSetBy = Automatic
+
+	column dif_saldo
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f6b9821-e43a-4913-98c7-3c2c4207ff4f
+		summarizeBy: sum
+		sourceColumn: dif_saldo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio f_validacao_caged' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_validacao_caged"]}[Data]
+				in
+				  #"Navegação 1"
+
+	annotation PBI_ResultType = Table
+

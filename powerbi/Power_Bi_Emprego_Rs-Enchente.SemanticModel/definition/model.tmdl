@@ -1,0 +1,48 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+annotation PBI_QueryOrder = ["relatorio d_calendario","relatorio d_categoria_vinculo","relatorio d_especificacao","relatorio d_grupo_estimacao","relatorio d_grupo_exposicao","relatorio d_municipio","relatorio d_secao","relatorio f_conferencia_estoque","relatorio f_contexto_mensal","relatorio f_did","relatorio f_did_principal_vs_ajustado","relatorio f_estudo_evento","relatorio f_placebo","relatorio f_placebo_evento","relatorio f_pretendencias","relatorio f_rais_did_anual","relatorio f_rais_tipo_vinculo","relatorio f_rais_vinculos","relatorio f_saldo_grupo","relatorio f_saldo_rs","relatorio f_setor_alto_vs_controle","relatorio f_setor_gap_comparacao","relatorio f_setor_mensal","relatorio f_setor_recuperacao","relatorio f_validacao_caged","relatorio t_conclusoes","relatorio t_execucao","relatorio t_fontes","relatorio t_resumo_qualidade"]
+
+ref table d_calendario
+ref table d_categoria_vinculo
+ref table d_especificacao
+ref table d_grupo_estimacao
+ref table d_grupo_exposicao
+ref table d_municipio
+ref table d_secao
+ref table f_conferencia_estoque
+ref table f_contexto_mensal
+ref table f_did
+ref table f_did_principal_vs_ajustado
+ref table f_estudo_evento
+ref table f_placebo
+ref table f_placebo_evento
+ref table f_pretendencias
+ref table f_rais_did_anual
+ref table f_rais_tipo_vinculo
+ref table f_rais_vinculos
+ref table f_saldo_grupo
+ref table f_saldo_rs
+ref table f_setor_alto_vs_controle
+ref table f_setor_gap_comparacao
+ref table f_setor_mensal
+ref table f_setor_recuperacao
+ref table f_validacao_caged
+ref table t_conclusoes
+ref table t_execucao
+ref table t_fontes
+ref table t_resumo_qualidade
+ref table _Medidas
+
+ref cultureInfo pt-BR
+

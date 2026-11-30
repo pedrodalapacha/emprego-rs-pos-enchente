@@ -1,0 +1,109 @@
+table f_pretendencias
+	lineageTag: 3fc6d627-701b-4f61-8c0f-bd720c029474
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: e5fff3a6-f0b7-4c49-85bf-910c5e05f600
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column chave_grupo_estimacao
+		dataType: string
+		isHidden
+		lineageTag: bccc6bec-7c50-4b22-acc6-73cce86b5186
+		summarizeBy: none
+		sourceColumn: chave_grupo_estimacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column dif_tendencia_pts_ano
+		dataType: double
+		lineageTag: adc304ca-5446-4d3f-8143-63937efb9c3f
+		summarizeBy: sum
+		sourceColumn: dif_tendencia_pts_ano
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_tendencia_wcr
+		dataType: double
+		lineageTag: a4701b9f-9e66-463f-9173-4f9668fdd90f
+		summarizeBy: sum
+		sourceColumn: p_tendencia_wcr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_conjunto_pre_wcr
+		dataType: double
+		lineageTag: ab3259f8-a045-4e29-8ce6-4c05cfecdeb8
+		summarizeBy: sum
+		sourceColumn: p_conjunto_pre_wcr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column passa_pretendencias
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 156ab103-2ec6-491d-bd9e-431ad67b1799
+		summarizeBy: none
+		sourceColumn: passa_pretendencias
+
+		annotation SummarizationSetBy = Automatic
+
+	column efeito_mai_dez_2024
+		dataType: double
+		lineageTag: b549be12-b099-43cd-ba73-c2ff9c63d078
+		summarizeBy: sum
+		sourceColumn: efeito_mai_dez_2024
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_efeito_wcr
+		dataType: double
+		lineageTag: 1dbd7254-6c39-4d1d-9ead-b188448ad7b2
+		summarizeBy: sum
+		sourceColumn: p_efeito_wcr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_inf_boot
+		dataType: double
+		lineageTag: 50830fa7-cb1f-434a-877b-94e8ca8c84ca
+		summarizeBy: sum
+		sourceColumn: ic95_inf_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_sup_boot
+		dataType: double
+		lineageTag: 995251cd-3db8-40db-a15f-f3824a1f59dc
+		summarizeBy: sum
+		sourceColumn: ic95_sup_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_pretendencias' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_pretendencias"]}[Data]
+				in
+				  #"Navegação 1"
+

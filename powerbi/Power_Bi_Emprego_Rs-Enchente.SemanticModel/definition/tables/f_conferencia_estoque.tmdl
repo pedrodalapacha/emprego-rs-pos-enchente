@@ -1,0 +1,88 @@
+table f_conferencia_estoque
+	lineageTag: 50cdab88-c6d6-48bd-bc95-7ab354dee66c
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 4aa8a40a-58c5-408c-b858-e89c1f0c9bd1
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column nivel
+		dataType: string
+		lineageTag: 72d3dae6-b506-49af-8b70-98e65d545845
+		summarizeBy: none
+		sourceColumn: nivel
+
+		annotation SummarizationSetBy = Automatic
+
+	column chave
+		dataType: string
+		lineageTag: 4de2ebb3-a3f0-4f40-921a-d4c2da8c422a
+		summarizeBy: none
+		sourceColumn: chave
+
+		annotation SummarizationSetBy = Automatic
+
+	column descricao
+		dataType: string
+		lineageTag: 58184f13-4138-44fa-adda-02d0ae1160e7
+		summarizeBy: none
+		sourceColumn: descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column estoque_reconstruido
+		dataType: double
+		lineageTag: c4cda055-90ec-44fb-8d7a-153808667dae
+		summarizeBy: sum
+		sourceColumn: estoque_reconstruido
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column estoque_rais
+		dataType: double
+		lineageTag: 5915acf7-3302-404f-9b00-4b2f66129720
+		summarizeBy: sum
+		sourceColumn: estoque_rais
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column diferenca
+		dataType: double
+		lineageTag: 57956cbe-3d85-4c4c-8c3b-af45de38190d
+		summarizeBy: sum
+		sourceColumn: diferenca
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column diferenca_pct
+		dataType: double
+		lineageTag: 601af5ef-b603-448b-8485-bebee0ca0c07
+		summarizeBy: sum
+		sourceColumn: diferenca_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_conferencia_estoque' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_conferencia_estoque"]}[Data]
+				in
+				  #"Navegação 1"
+

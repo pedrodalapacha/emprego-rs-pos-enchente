@@ -1,0 +1,47 @@
+table d_categoria_vinculo
+	lineageTag: 70bee865-8b2b-4980-8d14-748ba0c445ed
+
+	column categoria
+		dataType: string
+		lineageTag: 3ac22de3-1370-48e4-9c2b-6db4faa0188b
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column rotulo
+		dataType: string
+		lineageTag: b317a947-1076-45cf-93cd-7409d589d24b
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2a7bc1fd-82b5-45e9-b654-67e40ec7b3ec
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column definicao
+		dataType: string
+		lineageTag: 586ba943-8ef1-49d0-b232-508cde867ba8
+		summarizeBy: none
+		sourceColumn: definicao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio d_categoria_vinculo' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "d_categoria_vinculo"]}[Data]
+				in
+				  #"Navegação 1"
+

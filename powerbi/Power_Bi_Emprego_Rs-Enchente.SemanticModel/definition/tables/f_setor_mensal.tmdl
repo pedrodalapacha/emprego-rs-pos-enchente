@@ -1,0 +1,93 @@
+table f_setor_mensal
+	lineageTag: f80abde3-35a1-4ff1-a605-a55314f1ecf3
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: 17992b9f-f6ba-44a8-8e52-7e0caf78f2ff
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column grupo_exposicao
+		dataType: string
+		isHidden
+		lineageTag: 08271875-144b-4930-aca6-2a349faf22a8
+		summarizeBy: none
+		sourceColumn: grupo_exposicao
+
+		annotation SummarizationSetBy = Automatic
+
+	column secao
+		dataType: string
+		isHidden
+		lineageTag: 3f2c3c30-6d0f-4ca1-980f-921f3d5e2bbe
+		summarizeBy: none
+		sourceColumn: secao
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 2020245b-a653-4571-a4e5-5598e00dcaa8
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column estoque_clt
+		dataType: double
+		lineageTag: d83c3448-baa8-4b9e-8674-94ec1000cbc5
+		summarizeBy: sum
+		sourceColumn: estoque_clt
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column indice
+		dataType: double
+		lineageTag: dc385e0e-4f42-4e19-b1c6-2344c034d64b
+		summarizeBy: sum
+		sourceColumn: indice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column indice_esperado
+		dataType: double
+		lineageTag: 4d80ee43-168c-4eeb-9b34-0246662a00fd
+		summarizeBy: sum
+		sourceColumn: indice_esperado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gap_sazonal
+		dataType: double
+		lineageTag: a4e6a70e-f5d2-4784-a73b-018e9d6fe0ea
+		summarizeBy: sum
+		sourceColumn: gap_sazonal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_setor_mensal' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_setor_mensal"]}[Data]
+				in
+				  #"Navegação 1"
+
+	annotation PBI_ResultType = Table
+

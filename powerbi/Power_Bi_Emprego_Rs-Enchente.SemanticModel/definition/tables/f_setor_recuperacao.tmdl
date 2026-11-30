@@ -1,0 +1,129 @@
+table f_setor_recuperacao
+	lineageTag: c86cb785-5b3e-4a72-aa77-e135046bb867
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: fbff5103-8e58-40e8-9b9b-a3eeba127310
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column grupo_exposicao
+		dataType: string
+		isHidden
+		lineageTag: be0514ad-c050-4b3b-a32c-44bd539c4e07
+		summarizeBy: none
+		sourceColumn: grupo_exposicao
+
+		annotation SummarizationSetBy = Automatic
+
+	column secao
+		dataType: string
+		isHidden
+		lineageTag: 1b7fbc7c-81bd-4f61-bbcd-2de8cdb0bef0
+		summarizeBy: none
+		sourceColumn: secao
+
+		annotation SummarizationSetBy = Automatic
+
+	column estoque_abr24
+		dataType: double
+		lineageTag: b95748a2-4332-4b8b-b743-cb8c6b71f33e
+		summarizeBy: sum
+		sourceColumn: estoque_abr24
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column amostra_pequena
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: eb4eb59d-3bfb-4abb-90f2-136fefc9f3d5
+		summarizeBy: none
+		sourceColumn: amostra_pequena
+
+		annotation SummarizationSetBy = Automatic
+
+	column sem_queda_no_choque
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: dc2a5b77-2cd8-4dd7-b57c-a3e3027ee834
+		summarizeBy: none
+		sourceColumn: sem_queda_no_choque
+
+		annotation SummarizationSetBy = Automatic
+
+	column queda_max_pts
+		dataType: double
+		lineageTag: ad63779c-c6d7-4d51-a8bc-c388532f9585
+		summarizeBy: sum
+		sourceColumn: queda_max_pts
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mes_do_minimo
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e312b45e-6fce-4e30-aedd-d2f828050af7
+		summarizeBy: none
+		sourceColumn: mes_do_minimo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column mes_inicio_queda
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 365ea59b-73cb-4398-8a87-4675bf8d94f1
+		summarizeBy: none
+		sourceColumn: mes_inicio_queda
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column meses_ate_recuperar
+		dataType: int64
+		formatString: 0
+		lineageTag: 8706048e-cada-4b79-b7ab-071b90b31b4c
+		summarizeBy: sum
+		sourceColumn: meses_ate_recuperar
+
+		annotation SummarizationSetBy = Automatic
+
+	column recuperado
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f30c5d82-eaf1-43e9-bfc4-d016945c5d24
+		summarizeBy: none
+		sourceColumn: recuperado
+
+		annotation SummarizationSetBy = Automatic
+
+	column empregos_perdidos_no_minimo
+		dataType: double
+		lineageTag: 698d8386-15d6-441e-9714-f44b991396c2
+		summarizeBy: sum
+		sourceColumn: empregos_perdidos_no_minimo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_setor_recuperacao' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_setor_recuperacao"]}[Data]
+				in
+				  #"Navegação 1"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,99 @@
+table f_placebo
+	lineageTag: ad93b900-c7cc-4d13-b93a-17cf5c34df67
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: 6a4c7377-a873-4d96-bce9-70d06fd50817
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column chave_grupo_estimacao
+		dataType: string
+		isHidden
+		lineageTag: ee599887-1000-4d05-9c70-d437febfc95b
+		summarizeBy: none
+		sourceColumn: chave_grupo_estimacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column coef
+		dataType: double
+		lineageTag: a8b183e9-ff7f-4a98-bdb2-3a02d52c740e
+		summarizeBy: sum
+		sourceColumn: coef
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_valor_wcr
+		dataType: double
+		lineageTag: 4799d5ea-968c-4dc2-9a9e-86ecf7ea5f52
+		summarizeBy: sum
+		sourceColumn: p_valor_wcr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_inf_boot
+		dataType: double
+		lineageTag: 0698bf64-8938-4762-bec6-e05bdf1fc4a9
+		summarizeBy: sum
+		sourceColumn: ic95_inf_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_sup_boot
+		dataType: double
+		lineageTag: e3169c0f-753a-460b-99df-c14be62cf452
+		summarizeBy: sum
+		sourceColumn: ic95_sup_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_conjunto_pre_wcr
+		dataType: double
+		lineageTag: dd618b7b-671e-46a0-8708-a3e87c0cce33
+		summarizeBy: sum
+		sourceColumn: p_conjunto_pre_wcr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_conjunto_pos_wcr
+		dataType: double
+		lineageTag: 9ba40ede-854a-4e40-ac50-5ce51eaa8000
+		summarizeBy: sum
+		sourceColumn: p_conjunto_pos_wcr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_municipios
+		dataType: int64
+		formatString: 0
+		lineageTag: f1e92c36-4ad4-4e67-986f-15660fb12e55
+		summarizeBy: sum
+		sourceColumn: n_municipios
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio f_placebo' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_placebo"]}[Data]
+				in
+				  #"Navegação 1"
+

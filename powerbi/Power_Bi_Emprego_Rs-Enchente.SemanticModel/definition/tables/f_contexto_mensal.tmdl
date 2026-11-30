@@ -1,0 +1,71 @@
+table f_contexto_mensal
+	lineageTag: df2184a3-605d-436a-9a5a-09403d1bd7cf
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 52b099a5-7e2b-454e-b79e-4222f4a61b81
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column estoque_clt
+		dataType: double
+		lineageTag: 813e4abe-c3ab-40a5-8556-2a2150badf44
+		summarizeBy: sum
+		sourceColumn: estoque_clt
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column admissoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 31af1ecf-b72d-4799-9349-18036f425413
+		summarizeBy: sum
+		sourceColumn: admissoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column desligamentos
+		dataType: int64
+		formatString: 0
+		lineageTag: 96bd95ab-fe9b-4e32-a018-bf76b87d9557
+		summarizeBy: none
+		sourceColumn: desligamentos
+
+		annotation SummarizationSetBy = Automatic
+
+	column saldo
+		dataType: int64
+		formatString: 0
+		lineageTag: f01428e7-b0c1-426b-9728-c0f43734a0b0
+		summarizeBy: sum
+		sourceColumn: saldo
+
+		annotation SummarizationSetBy = Automatic
+
+	column var_12m_pct
+		dataType: double
+		lineageTag: d31ba0a7-c3b7-4845-ac08-e3837e076a74
+		summarizeBy: sum
+		sourceColumn: var_12m_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_contexto_mensal' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_contexto_mensal"]}[Data]
+				in
+				  #"Navegação 1"
+

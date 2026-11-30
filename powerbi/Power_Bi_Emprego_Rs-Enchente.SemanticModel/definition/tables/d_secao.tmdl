@@ -1,0 +1,48 @@
+table d_secao
+	lineageTag: 8964437b-2dc6-43a0-9d59-13903a4c6bfc
+
+	column secao
+		dataType: string
+		lineageTag: be97272c-546e-4a44-806f-e9f400564972
+		summarizeBy: none
+		sourceColumn: secao
+
+		annotation SummarizationSetBy = Automatic
+
+	column desc_secao
+		dataType: string
+		lineageTag: 9580cbd7-55dc-41d7-a519-b80d1b85807e
+		summarizeBy: none
+		sourceColumn: desc_secao
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column rotulo_curto
+		dataType: string
+		lineageTag: 9dd33f8f-43be-4801-ac5e-34e2fe156ce4
+		summarizeBy: none
+		sourceColumn: rotulo_curto
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ef615736-f04a-4fa9-b786-9e613ae2bd97
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio d_secao' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "d_secao"]}[Data]
+				in
+				  #"Navegação 1"
+

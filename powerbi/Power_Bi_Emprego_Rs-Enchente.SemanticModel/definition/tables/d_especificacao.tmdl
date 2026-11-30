@@ -1,0 +1,125 @@
+table d_especificacao
+	lineageTag: 7a5f6adb-f08b-4653-ad29-245d12b40675
+
+	column especificacao
+		dataType: string
+		lineageTag: c4be3339-3b43-456d-af3a-2698ef96dbfa
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column rotulo_curto
+		dataType: string
+		lineageTag: 6c606696-4aac-4d1a-b79c-b9caff8c4b40
+		summarizeBy: none
+		sourceColumn: rotulo_curto
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column descricao
+		dataType: string
+		lineageTag: 72494dcb-bc6f-4d33-9a32-e6f897c01a0b
+		summarizeBy: none
+		sourceColumn: descricao
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 053304ad-926b-4aaa-a9f1-5c77eef0015b
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column principal
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9866f692-8e77-4708-a5f9-0d4dd6c488d8
+		summarizeBy: none
+		sourceColumn: principal
+
+		annotation SummarizationSetBy = Automatic
+
+	column lado_a_lado
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ba6791c8-6c93-4ba9-846e-dbe233761ecd
+		summarizeBy: none
+		sourceColumn: lado_a_lado
+
+		annotation SummarizationSetBy = Automatic
+
+	column estoque
+		dataType: string
+		lineageTag: 09710ea9-8c79-417c-a426-8f3580c688ee
+		summarizeBy: none
+		sourceColumn: estoque
+
+		annotation SummarizationSetBy = Automatic
+
+	column dessazonalizado
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 57e87b38-05df-4982-8959-a084d91879f1
+		summarizeBy: none
+		sourceColumn: dessazonalizado
+
+		annotation SummarizationSetBy = Automatic
+
+	column ponderacao
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0bc63136-822b-47eb-be82-1e9155728d09
+		summarizeBy: none
+		sourceColumn: ponderacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column amostra
+		dataType: string
+		lineageTag: ec3181d9-5750-4b9d-9479-5be8651353b5
+		summarizeBy: none
+		sourceColumn: amostra
+
+		annotation SummarizationSetBy = Automatic
+
+	column controle
+		dataType: string
+		lineageTag: db0808aa-a840-4921-a067-c5ed5c3f85a1
+		summarizeBy: none
+		sourceColumn: controle
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_municipios
+		dataType: int64
+		formatString: 0
+		lineageTag: fcd36d1f-0662-42a4-84d5-e4c6a428df2d
+		summarizeBy: none
+		sourceColumn: n_municipios
+
+		annotation SummarizationSetBy = Automatic
+
+	column sustenta_conclusoes
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 801c5188-6e40-4386-93cb-24c98da2e0a3
+		summarizeBy: none
+		sourceColumn: sustenta_conclusoes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio d_especificacao' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "d_especificacao"]}[Data]
+				in
+				  #"Navegação 1"
+

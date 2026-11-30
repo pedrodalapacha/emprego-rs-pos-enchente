@@ -1,0 +1,168 @@
+relationship f_contexto_mensal_competencia_d_calendario_competencia
+	fromColumn: f_contexto_mensal.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_rais_vinculos_competencia_d_calendario_competencia
+	fromColumn: f_rais_vinculos.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_saldo_rs_competencia_d_calendario_competencia
+	fromColumn: f_saldo_rs.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_saldo_grupo_competencia_d_calendario_competencia
+	fromColumn: f_saldo_grupo.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_setor_mensal_competencia_d_calendario_competencia
+	fromColumn: f_setor_mensal.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_setor_gap_comparacao_competencia_d_calendario_competencia
+	fromColumn: f_setor_gap_comparacao.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_estudo_evento_competencia_d_calendario_competencia
+	fromColumn: f_estudo_evento.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_placebo_evento_competencia_d_calendario_competencia
+	fromColumn: f_placebo_evento.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_rais_tipo_vinculo_competencia_d_calendario_competencia
+	fromColumn: f_rais_tipo_vinculo.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_rais_did_anual_competencia_d_calendario_competencia
+	fromColumn: f_rais_did_anual.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_validacao_caged_competencia_d_calendario_competencia
+	fromColumn: f_validacao_caged.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_conferencia_estoque_competencia_d_calendario_competencia
+	fromColumn: f_conferencia_estoque.competencia
+	toColumn: d_calendario.competencia
+
+relationship f_rais_vinculos_cod_municipio_d_municipio_cod_municipio
+	fromColumn: f_rais_vinculos.cod_municipio
+	toColumn: d_municipio.cod_municipio
+
+relationship d_municipio_grupo_exposicao_d_grupo_exposicao_grupo_exposicao
+	fromColumn: d_municipio.grupo_exposicao
+	toColumn: d_grupo_exposicao.grupo_exposicao
+
+relationship f_saldo_grupo_grupo_exposicao_d_grupo_exposicao_grupo_exposicao
+	fromColumn: f_saldo_grupo.grupo_exposicao
+	toColumn: d_grupo_exposicao.grupo_exposicao
+
+relationship f_setor_mensal_grupo_exposicao_d_grupo_exposicao_grupo_exposicao
+	fromColumn: f_setor_mensal.grupo_exposicao
+	toColumn: d_grupo_exposicao.grupo_exposicao
+
+relationship f_setor_recuperacao_grupo_exposicao_d_grupo_exposicao_grupo_exposicao
+	fromColumn: f_setor_recuperacao.grupo_exposicao
+	toColumn: d_grupo_exposicao.grupo_exposicao
+
+relationship f_rais_tipo_vinculo_grupo_exposicao_d_grupo_exposicao_grupo_exposicao
+	fromColumn: f_rais_tipo_vinculo.grupo_exposicao
+	toColumn: d_grupo_exposicao.grupo_exposicao
+
+relationship f_rais_did_anual_grupo_exposicao_d_grupo_exposicao_grupo_exposicao
+	fromColumn: f_rais_did_anual.grupo_exposicao
+	toColumn: d_grupo_exposicao.grupo_exposicao
+
+relationship f_rais_vinculos_secao_d_secao_secao
+	fromColumn: f_rais_vinculos.secao
+	toColumn: d_secao.secao
+
+relationship f_setor_mensal_secao_d_secao_secao
+	fromColumn: f_setor_mensal.secao
+	toColumn: d_secao.secao
+
+relationship f_setor_recuperacao_secao_d_secao_secao
+	fromColumn: f_setor_recuperacao.secao
+	toColumn: d_secao.secao
+
+relationship f_setor_alto_vs_controle_secao_d_secao_secao
+	fromColumn: f_setor_alto_vs_controle.secao
+	toColumn: d_secao.secao
+
+relationship f_setor_gap_comparacao_secao_d_secao_secao
+	fromColumn: f_setor_gap_comparacao.secao
+	toColumn: d_secao.secao
+
+relationship f_rais_vinculos_categoria_d_categoria_vinculo_categoria
+	fromColumn: f_rais_vinculos.categoria
+	toColumn: d_categoria_vinculo.categoria
+
+relationship f_rais_tipo_vinculo_categoria_d_categoria_vinculo_categoria
+	fromColumn: f_rais_tipo_vinculo.categoria
+	toColumn: d_categoria_vinculo.categoria
+
+relationship f_rais_did_anual_categoria_d_categoria_vinculo_categoria
+	fromColumn: f_rais_did_anual.categoria
+	toColumn: d_categoria_vinculo.categoria
+
+relationship f_setor_mensal_especificacao_d_especificacao_especificacao
+	fromColumn: f_setor_mensal.especificacao
+	toColumn: d_especificacao.especificacao
+
+relationship f_setor_recuperacao_especificacao_d_especificacao_especificacao
+	fromColumn: f_setor_recuperacao.especificacao
+	toColumn: d_especificacao.especificacao
+
+relationship f_setor_alto_vs_controle_especificacao_d_especificacao_especificacao
+	fromColumn: f_setor_alto_vs_controle.especificacao
+	toColumn: d_especificacao.especificacao
+
+relationship f_setor_gap_comparacao_especificacao_d_especificacao_especificacao
+	fromColumn: f_setor_gap_comparacao.especificacao
+	toColumn: d_especificacao.especificacao
+
+relationship f_estudo_evento_especificacao_d_especificacao_especificacao
+	fromColumn: f_estudo_evento.especificacao
+	toColumn: d_especificacao.especificacao
+
+relationship f_did_especificacao_d_especificacao_especificacao
+	fromColumn: f_did.especificacao
+	toColumn: d_especificacao.especificacao
+
+relationship f_pretendencias_especificacao_d_especificacao_especificacao
+	fromColumn: f_pretendencias.especificacao
+	toColumn: d_especificacao.especificacao
+
+relationship f_placebo_especificacao_d_especificacao_especificacao
+	fromColumn: f_placebo.especificacao
+	toColumn: d_especificacao.especificacao
+
+relationship f_placebo_evento_especificacao_d_especificacao_especificacao
+	fromColumn: f_placebo_evento.especificacao
+	toColumn: d_especificacao.especificacao
+
+relationship f_estudo_evento_chave_grupo_estimacao_d_grupo_estimacao_chave_grupo_estimacao
+	fromColumn: f_estudo_evento.chave_grupo_estimacao
+	toColumn: d_grupo_estimacao.chave_grupo_estimacao
+
+relationship f_did_chave_grupo_estimacao_d_grupo_estimacao_chave_grupo_estimacao
+	fromColumn: f_did.chave_grupo_estimacao
+	toColumn: d_grupo_estimacao.chave_grupo_estimacao
+
+relationship f_did_principal_vs_ajustado_chave_grupo_estimacao_d_grupo_estimacao_chave_grupo_estimacao
+	fromColumn: f_did_principal_vs_ajustado.chave_grupo_estimacao
+	toColumn: d_grupo_estimacao.chave_grupo_estimacao
+
+relationship f_pretendencias_chave_grupo_estimacao_d_grupo_estimacao_chave_grupo_estimacao
+	fromColumn: f_pretendencias.chave_grupo_estimacao
+	toColumn: d_grupo_estimacao.chave_grupo_estimacao
+
+relationship f_placebo_chave_grupo_estimacao_d_grupo_estimacao_chave_grupo_estimacao
+	fromColumn: f_placebo.chave_grupo_estimacao
+	toColumn: d_grupo_estimacao.chave_grupo_estimacao
+
+relationship f_placebo_evento_chave_grupo_estimacao_d_grupo_estimacao_chave_grupo_estimacao
+	fromColumn: f_placebo_evento.chave_grupo_estimacao
+	toColumn: d_grupo_estimacao.chave_grupo_estimacao
+

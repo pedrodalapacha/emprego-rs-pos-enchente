@@ -1,0 +1,81 @@
+table f_placebo_evento
+	lineageTag: be414de7-461f-4c33-8394-04e7a88620b8
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: 9d2422db-da51-4edc-9799-aab7455cb294
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column chave_grupo_estimacao
+		dataType: string
+		isHidden
+		lineageTag: 526d63a6-a0b0-4e10-9fc0-3dbbe6c4b5bd
+		summarizeBy: none
+		sourceColumn: chave_grupo_estimacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 2647c7dd-a71d-49e7-a4b6-0fefd4994c3d
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column meses_desde_data_falsa
+		dataType: int64
+		formatString: 0
+		lineageTag: 735d9486-3e29-494b-8e24-7d9151e1a335
+		summarizeBy: sum
+		sourceColumn: meses_desde_data_falsa
+
+		annotation SummarizationSetBy = Automatic
+
+	column coef
+		dataType: double
+		lineageTag: ad618ed7-7281-4317-8e8b-a2b05b3611eb
+		summarizeBy: sum
+		sourceColumn: coef
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_inf_boot
+		dataType: double
+		lineageTag: 2c6385e4-a74c-4be5-94ea-1ee25131360e
+		summarizeBy: sum
+		sourceColumn: ic95_inf_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_sup_boot
+		dataType: double
+		lineageTag: a658489b-682a-470d-b490-36d75e098ba2
+		summarizeBy: sum
+		sourceColumn: ic95_sup_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_placebo_evento' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_placebo_evento"]}[Data]
+				in
+				  #"Navegação 1"
+

@@ -1,0 +1,123 @@
+table d_municipio
+	lineageTag: e4037626-2181-495d-b629-12a29d64d36e
+
+	column cod_municipio
+		dataType: int64
+		formatString: 0
+		lineageTag: c6115068-a24a-4ed6-8a86-b732738a2975
+		summarizeBy: none
+		sourceColumn: cod_municipio
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome
+		dataType: string
+		lineageTag: 3ed882ec-e126-493b-a8da-8190ecc6e35f
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: nome
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao_imediata
+		dataType: string
+		lineageTag: 279282d7-f4c6-4151-982e-d21b0eba7d00
+		summarizeBy: none
+		sourceColumn: regiao_imediata
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao_intermediaria
+		dataType: string
+		lineageTag: bf4b4ab5-4c81-48a2-9032-03b9c0806a40
+		summarizeBy: none
+		sourceColumn: regiao_intermediaria
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: dcc4612b-c7ed-4560-bf59-3df03783812e
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: 03be4b38-66e8-49a9-ad8d-39801cbcabb4
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column grupo_exposicao
+		dataType: string
+		lineageTag: a9457679-c760-4cc8-ad95-c42e49173db9
+		summarizeBy: none
+		sourceColumn: grupo_exposicao
+
+		annotation SummarizationSetBy = Automatic
+
+	column decreto_estadual
+		dataType: string
+		lineageTag: 0f76c0f1-9112-4a28-b186-66b1cd72e8b5
+		summarizeBy: none
+		sourceColumn: decreto_estadual
+
+		annotation SummarizationSetBy = Automatic
+
+	column calamidade_set2023
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 21ada7bb-0373-40b2-a2f2-622c81748537
+		summarizeBy: none
+		sourceColumn: calamidade_set2023
+
+		annotation SummarizationSetBy = Automatic
+
+	column pct_vinc_mancha
+		dataType: double
+		lineageTag: 2b5fc869-da9e-4f93-9a46-ff304004e13c
+		summarizeBy: none
+		sourceColumn: pct_vinc_mancha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_vinc_nao_localizados
+		dataType: double
+		lineageTag: dc6a8730-c60e-4713-b0c0-3d1d36d8e72f
+		summarizeBy: none
+		sourceColumn: pct_vinc_nao_localizados
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_pop_mancha
+		dataType: double
+		lineageTag: 83429a18-7895-4c75-a8ef-1dc84ac592d7
+		summarizeBy: none
+		sourceColumn: pct_pop_mancha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio d_municipio' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "d_municipio"]}[Data]
+				in
+				  #"Navegação 1"
+

@@ -1,0 +1,72 @@
+table f_rais_did_anual
+	lineageTag: c649ece9-f5ca-456f-b362-168af0569c1d
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: cf8403b0-e764-4da7-8503-5995a8a908b1
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column grupo_exposicao
+		dataType: string
+		isHidden
+		lineageTag: 89c40852-f4b9-4407-807e-f1896df11b96
+		summarizeBy: none
+		sourceColumn: grupo_exposicao
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		isHidden
+		lineageTag: 504af3c7-0a8d-4007-9bad-de67c707fcaf
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column var_pct_grupo
+		dataType: double
+		lineageTag: d9c8d6cf-a8a3-42cc-b106-cee2756704e3
+		summarizeBy: sum
+		sourceColumn: var_pct_grupo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column var_pct_controle
+		dataType: double
+		lineageTag: b826ae1b-2608-4b03-9f45-6b0c8aabfc31
+		summarizeBy: sum
+		sourceColumn: var_pct_controle
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column diferenca_pp
+		dataType: double
+		lineageTag: 2ba6aac7-e316-498c-875a-7fd48c4a8bbe
+		summarizeBy: sum
+		sourceColumn: diferenca_pp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_rais_did_anual' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_rais_did_anual"]}[Data]
+				in
+				  #"Navegação 1"
+

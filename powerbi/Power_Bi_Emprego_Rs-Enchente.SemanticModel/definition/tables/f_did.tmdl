@@ -1,0 +1,137 @@
+table f_did
+	lineageTag: 9efc5cc1-9bb7-4d3d-8bf3-a0a0d2f3a40e
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: 27d2de08-834d-4a58-ad28-22dd35fef0e5
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column chave_grupo_estimacao
+		dataType: string
+		isHidden
+		lineageTag: 3687e60c-652c-4def-8fe9-1176d664082c
+		summarizeBy: none
+		sourceColumn: chave_grupo_estimacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column janela
+		dataType: string
+		lineageTag: c674cc65-59de-4118-86fd-a54a8ecfdc2b
+		summarizeBy: none
+		sourceColumn: janela
+		sortByColumn: ordem_janela
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem_janela
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9810f0cb-f487-4c00-8f1d-85197ba72435
+		summarizeBy: none
+		sourceColumn: ordem_janela
+
+		annotation SummarizationSetBy = Automatic
+
+	column coef
+		dataType: double
+		lineageTag: d6bfa095-eba3-46fc-8b58-9fd3139b431d
+		summarizeBy: sum
+		sourceColumn: coef
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_valor_wcr
+		dataType: double
+		lineageTag: 19b35f53-12fa-4081-95b3-7d250f67346a
+		summarizeBy: sum
+		sourceColumn: p_valor_wcr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column significativo_5pct
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 51e8e2c0-f343-4f92-a7ec-df8afd0649da
+		summarizeBy: none
+		sourceColumn: significativo_5pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column ic95_inf_boot
+		dataType: double
+		lineageTag: 3620cf6f-5cda-464e-8f68-2376d69c363d
+		summarizeBy: sum
+		sourceColumn: ic95_inf_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic95_sup_boot
+		dataType: double
+		lineageTag: 848fda3c-4f36-4691-b085-57850fcad71a
+		summarizeBy: sum
+		sourceColumn: ic95_sup_boot
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pior_caso_pts
+		dataType: double
+		lineageTag: 168393f2-244c-4bf0-ae33-354a48f326b7
+		summarizeBy: sum
+		sourceColumn: pior_caso_pts
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pior_caso_empregos
+		dataType: double
+		lineageTag: a6d9aa9b-894f-41ce-82c9-0d4874e725cd
+		summarizeBy: sum
+		sourceColumn: pior_caso_empregos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column empregos_equivalentes
+		dataType: double
+		lineageTag: a2d017b5-83d3-4cb4-afd2-dd72a1f23d45
+		summarizeBy: sum
+		sourceColumn: empregos_equivalentes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_municipios
+		dataType: int64
+		formatString: 0
+		lineageTag: 36d8186e-eb76-4d15-886b-d5809fb9d5b8
+		summarizeBy: sum
+		sourceColumn: n_municipios
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio f_did' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_did"]}[Data]
+				in
+				  #"Navegação 1"
+

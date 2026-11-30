@@ -1,0 +1,47 @@
+table t_resumo_qualidade
+	lineageTag: 3993bb81-4df3-4bc4-848c-76257fad633f
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: de43aeb9-b6d7-47f1-8441-2f802df6895e
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column item
+		dataType: string
+		lineageTag: 278ee890-1498-40a2-b353-14472689d7d2
+		summarizeBy: none
+		sourceColumn: item
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor
+		dataType: string
+		lineageTag: 9a296999-153b-4a4d-9a87-7d14eec0d3a0
+		summarizeBy: none
+		sourceColumn: valor
+
+		annotation SummarizationSetBy = Automatic
+
+	column observacao
+		dataType: string
+		lineageTag: 67fa9e1e-e302-42bf-9f75-14a145e0d75a
+		summarizeBy: none
+		sourceColumn: observacao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio t_resumo_qualidade' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "t_resumo_qualidade"]}[Data]
+				in
+				  #"Navegação 1"
+
+	annotation PBI_ResultType = Table
+

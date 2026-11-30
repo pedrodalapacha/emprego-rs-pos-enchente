@@ -1,0 +1,39 @@
+table t_conclusoes
+	lineageTag: 934985a5-a109-472d-991e-56bc6b9ab2d3
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c54b013-dbe2-4b18-9d35-a29152f08841
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column titulo
+		dataType: string
+		lineageTag: 92dbafc4-7fbb-4d6c-9d76-b3a0ae6ff5ea
+		summarizeBy: none
+		sourceColumn: titulo
+
+		annotation SummarizationSetBy = Automatic
+
+	column texto
+		dataType: string
+		lineageTag: 1f96ed38-f15c-422f-a540-e5add17aa27c
+		summarizeBy: none
+		sourceColumn: texto
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio t_conclusoes' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "t_conclusoes"]}[Data]
+				in
+				  #"Navegação 1"
+
+	annotation PBI_ResultType = Table
+

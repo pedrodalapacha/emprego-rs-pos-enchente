@@ -1,0 +1,74 @@
+table d_grupo_estimacao
+	lineageTag: 168b2b6f-e607-4f95-9940-b16ca4090715
+
+	column chave_grupo_estimacao
+		dataType: string
+		lineageTag: e64ca7ee-9756-4d48-a845-24e341ccd90f
+		summarizeBy: none
+		sourceColumn: chave_grupo_estimacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column especificacao
+		dataType: string
+		isHidden
+		lineageTag: b5d5e3ce-65ac-4689-94d9-fe4fda94bcd6
+		summarizeBy: none
+		sourceColumn: especificacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column grupo
+		dataType: string
+		isHidden
+		lineageTag: 8bfafe81-122d-407e-91e8-5db58bf8ab9a
+		summarizeBy: none
+		sourceColumn: grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	column rotulo
+		dataType: string
+		lineageTag: 8188c6f0-17e1-4f87-a025-86e719a817ba
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column rotulo_curto
+		dataType: string
+		lineageTag: bbb4718a-b84f-46c9-83f8-3aef80c5618d
+		summarizeBy: none
+		sourceColumn: rotulo_curto
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column comparado_com
+		dataType: string
+		lineageTag: ab90bff9-e9ac-4d78-9430-6ac83b2e773d
+		summarizeBy: none
+		sourceColumn: comparado_com
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b52b8bb0-0ad7-496d-bba8-7c6f297c54f2
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio d_grupo_estimacao' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "d_grupo_estimacao"]}[Data]
+				in
+				  #"Navegação 1"
+

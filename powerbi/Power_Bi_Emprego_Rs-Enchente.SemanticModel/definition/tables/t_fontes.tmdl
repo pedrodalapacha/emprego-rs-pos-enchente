@@ -1,0 +1,63 @@
+table t_fontes
+	lineageTag: e056c3c2-9ac6-47a8-be00-2b5c29a5e06e
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 99f0d7ce-2259-413c-9116-ec70094929d6
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column fonte
+		dataType: string
+		lineageTag: 509e2f77-93c8-402b-885f-a2afd95f2c43
+		summarizeBy: none
+		sourceColumn: fonte
+
+		annotation SummarizationSetBy = Automatic
+
+	column uso
+		dataType: string
+		lineageTag: 022caf26-87af-41a2-97d9-f5afdb05738c
+		summarizeBy: none
+		sourceColumn: uso
+
+		annotation SummarizationSetBy = Automatic
+
+	column periodo
+		dataType: string
+		lineageTag: a0715d78-7570-4538-9a3d-7f942368d4e4
+		summarizeBy: none
+		sourceColumn: periodo
+
+		annotation SummarizationSetBy = Automatic
+
+	column edicao_ou_acesso
+		dataType: string
+		lineageTag: d969e63f-8057-4b21-a078-475faccb6b11
+		summarizeBy: none
+		sourceColumn: edicao_ou_acesso
+
+		annotation SummarizationSetBy = Automatic
+
+	column observacao
+		dataType: string
+		lineageTag: fadecc14-8106-4ff0-a3cc-1e3d8ae5e32d
+		summarizeBy: none
+		sourceColumn: observacao
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'relatorio t_fontes' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "t_fontes"]}[Data]
+				in
+				  #"Navegação 1"
+
+	annotation PBI_ResultType = Table
+

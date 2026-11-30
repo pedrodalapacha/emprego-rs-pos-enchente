@@ -1,0 +1,80 @@
+table f_rais_tipo_vinculo
+	lineageTag: fc811362-5a23-497d-b4ac-c7627810159e
+
+	column competencia
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 6b3c00cf-77c3-4b81-85aa-0c1143e9846e
+		summarizeBy: none
+		sourceColumn: competencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column grupo_exposicao
+		dataType: string
+		isHidden
+		lineageTag: 857b604e-4ded-4ce1-a74d-222ef4c295ad
+		summarizeBy: none
+		sourceColumn: grupo_exposicao
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		isHidden
+		lineageTag: 5f2108e7-4597-4339-b829-2273576c0c33
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column vinculos
+		dataType: int64
+		formatString: 0
+		lineageTag: 18903e3c-6dbb-4004-a318-a3492f065db7
+		summarizeBy: sum
+		sourceColumn: vinculos
+
+		annotation SummarizationSetBy = Automatic
+
+	column var_abs
+		dataType: int64
+		formatString: 0
+		lineageTag: 49c4e301-66eb-4bc4-9bac-e3eb35e51dd5
+		summarizeBy: sum
+		sourceColumn: var_abs
+
+		annotation SummarizationSetBy = Automatic
+
+	column var_pct
+		dataType: double
+		lineageTag: fbe2a4e7-4e9c-4091-8f75-9c679e846414
+		summarizeBy: sum
+		sourceColumn: var_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column indice_2023
+		dataType: double
+		lineageTag: 8547ed25-a9bf-443a-a072-e3796bf84867
+		summarizeBy: sum
+		sourceColumn: indice_2023
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'relatorio f_rais_tipo_vinculo' = m
+		mode: import
+		source =
+				let
+				  Origem = PostgreSQL.Database("127.0.0.1:5432", "emprego_rs"),
+				  #"Navegação 1" = Origem{[Schema = "relatorio", Item = "f_rais_tipo_vinculo"]}[Data]
+				in
+				  #"Navegação 1"
+
