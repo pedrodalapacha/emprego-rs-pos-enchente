@@ -16,8 +16,6 @@ reduz o saldo; excluir um desligamento aumenta).
 
 from __future__ import annotations
 
-import shutil
-import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -27,6 +25,7 @@ import py7zr
 
 from emprego_rs import PASTA_DADOS
 from emprego_rs.db import copiar_dataframe
+from emprego_rs.temporarios import pasta_temporaria
 
 URL_BASE = "ftp://ftp.mtps.gov.br/pdet/microdados/NOVO%20CAGED/{ano}/{ano}{mes:02d}/CAGED{tipo}{ano}{mes:02d}.7z"
 TIPOS = ("MOV", "FOR", "EXC")
@@ -134,8 +133,8 @@ def extrair_rs(arquivo_7z: Path, destino_parquet: Path) -> Path:
     if destino_parquet.exists():
         return destino_parquet
     destino_parquet.parent.mkdir(parents=True, exist_ok=True)
-    pasta_tmp = Path(tempfile.mkdtemp(prefix="caged_", dir=PASTA_DADOS / "interim"))
-    try:
+    # O .txt nacional só existe dentro deste bloco (ver temporarios.py).
+    with pasta_temporaria("caged_") as pasta_tmp:
         with py7zr.SevenZipFile(arquivo_7z) as z:
             nomes = z.getnames()
             if len(nomes) != 1 or not nomes[0].endswith(".txt"):
@@ -145,8 +144,6 @@ def extrair_rs(arquivo_7z: Path, destino_parquet: Path) -> Path:
         parcial = destino_parquet.with_name(destino_parquet.name + ".part")
         df.write_parquet(parcial)
         parcial.replace(destino_parquet)
-    finally:
-        shutil.rmtree(pasta_tmp, ignore_errors=True)  # o .txt nacional nunca fica no disco
     return destino_parquet
 
 

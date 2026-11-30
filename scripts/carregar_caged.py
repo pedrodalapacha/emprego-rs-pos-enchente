@@ -33,9 +33,13 @@ from emprego_rs.caged import (
 )
 from emprego_rs.db import aplicar_migracoes, conectar
 from emprego_rs.download import baixar_arquivo
+from emprego_rs.temporarios import limpar_temporarios
 
 
 def coletar(meses: list[tuple[int, int]]) -> None:
+    # Sobras de uma execução morta à força (o finally não chegou a rodar).
+    for sobra in limpar_temporarios():
+        print(f"  apagada sobra de execução anterior: {sobra}")
     inicio_geral = time.perf_counter()
     for i, (ano, mes) in enumerate(meses, start=1):
         t = time.perf_counter()
