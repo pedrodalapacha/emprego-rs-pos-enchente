@@ -10,7 +10,7 @@ import sys
 import polars as pl
 
 from emprego_rs import PASTA_DADOS
-from emprego_rs.db import conectar
+from emprego_rs.db import aplicar_migracoes, conectar, copiar_dataframe
 from emprego_rs.download import baixar_arquivo
 from emprego_rs.validacao import ARQUIVO_TABELAS_OFICIAIS, URL_TABELAS_OFICIAIS, comparar, ler_planilha_oficial
 
@@ -48,6 +48,15 @@ def main() -> int:
     saida = PASTA_DADOS / "interim" / "validacao_caged_rs.csv"
     resultado.write_csv(saida)
     print(f"\ntabela completa: {saida}")
+
+    # Página 6 do relatório: a mesma tabela no banco (relatorio.tb_validacao_caged, migração 011).
+    with conectar() as conn, conn.transaction():
+        aplicar_migracoes(conn)
+        conn.execute("DELETE FROM relatorio.tb_validacao_caged")
+        copiar_dataframe(conn, "relatorio.tb_validacao_caged", resultado.select(
+            "competencia", "admissoes", "desligamentos", "saldo", "admissoes_oficial", "desligamentos_oficial",
+            "saldo_oficial", "dif_admissoes", "dif_desligamentos", "dif_saldo"))
+    print("gravada também em relatorio.tb_validacao_caged")
     return 0
 
 

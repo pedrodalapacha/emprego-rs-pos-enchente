@@ -69,6 +69,40 @@ def test_pagina1_mapa_tem_os_497_com_coordenada(conn):
     ).fetchone() == (497, 497)
 
 
+@pytest.mark.parametrize("valor, casas, esperado", [
+    (1234567.891, 1, "1.234.567,9"), (-30573, 0, "-30.573"), (0.0414, 3, "0,041"), (2.79, 1, "2,8"),
+])
+def test_fmt_usa_padrao_brasileiro(conn, valor, casas, esperado):
+    assert conn.execute("SELECT relatorio.fmt(%s::numeric, %s)", (valor, casas)).fetchone()[0] == esperado
+
+
+def test_pagina6_conclusoes_na_ordem_definida(conn):
+    titulos = [r[0] for r in conn.execute("SELECT titulo FROM relatorio.vw_conclusoes ORDER BY ordem")]
+    if not titulos:
+        pytest.skip("res_* vazias: rode scripts/estimar_efeitos.py")
+    assert titulos[:4] == ["Choque estadual", "Perda relativa adicional nos municípios mais expostos",
+                           "Efeito médio por janela", "Incerteza"]
+    incerteza = conn.execute("SELECT texto FROM relatorio.vw_conclusoes WHERE ordem = 4").fetchone()[0]
+    assert "não permitem descartar" in incerteza and "não uma estimativa" in incerteza
+
+
+def test_pagina6_choque_estadual_e_o_saldo_oficial_de_mai_jun_2024(conn):
+    texto = conn.execute("SELECT texto FROM relatorio.vw_conclusoes WHERE ordem = 1").fetchone()
+    if texto is None:
+        pytest.skip("sem conclusões")
+    oficial = conn.execute(
+        "SELECT sum(saldo_oficial) FROM relatorio.tb_validacao_caged WHERE competencia IN ('2024-05-01', '2024-06-01')"
+    ).fetchone()[0]
+    assert conn.execute("SELECT relatorio.fmt(%s)", (oficial,)).fetchone()[0] in texto[0]
+
+
+def test_pagina6_validacao_57_de_57(conn):
+    valor = conn.execute("SELECT valor FROM relatorio.vw_resumo_qualidade WHERE ordem = 1").fetchone()
+    if valor is None or valor[0].startswith("0 de 0"):
+        pytest.skip("tb_validacao_caged vazia: rode scripts/validar_caged.py")
+    assert valor[0] == "57 de 57"
+
+
 def test_saldo_da_mv_bate_com_o_caged_por_mes(conn):
     # A mv só deixa de fora o "Ignorado (RS)" (0 células) e a subclasse 9999999 (sem seção).
     diferentes = conn.execute(

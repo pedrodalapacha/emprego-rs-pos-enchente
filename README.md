@@ -1,6 +1,6 @@
 # Emprego no RS depois da enchente de 2024
 
-> Projeto de portfólio em Python + SQL (PostgreSQL). **Em construção:** Fase 3 de 7.
+> Projeto de portfólio em Python + SQL (PostgreSQL). **Em construção:** Fase 4 de 7.
 
 ## Pergunta
 
@@ -37,7 +37,7 @@ Qual foi o impacto da enchente de maio de 2024 no emprego formal do Rio Grande d
 | Dados abertos do CNPJ (Receita Federal) | aberturas e baixas de empresas | 5 |
 | CNAE 2.x (IBGE/CONCLA) | hierarquia de setores | 2 |
 
-## Como rodar (até a Fase 3)
+## Como rodar (até a Fase 4)
 
 Pré-requisitos: [Docker Desktop](https://www.docker.com/products/docker-desktop/) e [uv](https://docs.astral.sh/uv/).
 
@@ -54,6 +54,8 @@ uv run python scripts/carregar_caged.py      # Fase 2: baixa (~2,9 GB, ~20 min) 
 uv run python scripts/validar_caged.py       # Fase 2: compara com a série oficial do MTE
 uv run python scripts/carregar_rais_pdet.py  # Fase 2: baixa (~2 GB) e carrega a RAIS Vínculos 2023-2025
 uv run python scripts/carregar_atingidos.py  # Fase 3: exposição à enchente, nomes e sedes do IBGE (~15 MB)
+uv run python scripts/estimar_efeitos.py     # Fase 4: estimação das páginas 3 e 4 (~6 min, bootstraps com 999 repetições)
+uv run python scripts/criar_usuario_leitura.py  # Fase 4: usuário só de leitura do Power BI (senha no .env)
 uv run pytest                                # roda os testes
 ```
 
@@ -182,6 +184,55 @@ A definição pelos empregos mede a exposição no mesmo resultado que estudamos
 - **Nomes e coordenadas:** vêm agora do IBGE, com um critério único para os 497 municípios: a **sede municipal** (Localidades 2022). As coordenadas do portal RS também eram sedes (mediana de 0,4 km da sede do IBGE), não centroides (mediana de 3,8 km). Isso corrigiu Pinto Bandeira e três nomes: Entre-Ijuís, Sant'Ana do Livramento e Vespasiano Corrêa.
 - **Regiões geográficas imediatas e intermediárias do IBGE** (2017): substituem as mesorregiões, que estavam vazias.
 
+## Fase 4: resultados e views do relatório
+
+### Conclusões
+
+Estas são as conclusões, na ordem em que devem ser lidas. Os números vêm da view `relatorio.vw_conclusoes`, que monta os textos a partir dos resultados.
+
+1. **Choque estadual.** Em maio e junho de 2024, o RS fechou **30.573** empregos formais a mais do que abriu (saldo oficial do CAGED).
+2. **Perda relativa adicional nos municípios mais expostos.** No grupo alto (10% ou mais dos empregos na mancha), o emprego CLT caiu **0,6 a 0,8 ponto a mais** do que no grupo sem exposição direta em maio e junho de 2024. O intervalo de 95% não inclui o zero. A diferença se dissipou até outubro de 2024 e não voltou a aparecer até setembro de 2026.
+3. **Na média das janelas, o efeito é pequeno e não significativo:**
+   - mai–dez/2024: −0,40 ponto (p = 0,61);
+   - 2025: +0,02 ponto (p = 0,99);
+   - jan–set/2026: +0,42 ponto (p = 0,74).
+4. **Incerteza.** Os dados **não permitem descartar** perdas relativas de até cerca de **2,8 pontos (≈ 27 mil empregos)** entre maio e dezembro de 2024. Esse é o limite do intervalo de confiança, **não uma estimativa** do efeito.
+
+O efeito é medido em pontos do índice de emprego CLT (abr/2024 = 100), sempre em relação ao grupo sem exposição direta.
+
+**Estoque ajustado à RAIS (versão B).** O estoque reconstruído (A) tende a subestimar a perda do grupo alto em 2024: ele fica 0,60% acima da RAIS no grupo alto e 0,08% no controle. Por isso, a versão B, ajustada à RAIS de cada dezembro, aparece **lado a lado** com a principal na página 4. As duas **chegam às mesmas conclusões** em todas as janelas. Na B, as perdas de 2024 são um pouco maiores: −0,74 ponto em mai–dez/2024, com pior caso de −3,0 pontos.
+
+**Especificações que não sustentam conclusões.** As versões com efeitos grandes **falham no teste de pré-tendências**: sem ponderação (−6,7 pontos), intensidade contínua, decreto e controle só com os 79 municípios sem decreto. Nelas, os grupos já evoluíam de forma diferente antes da enchente. A versão sem remover a sazonalidade de cada município também falha, por causa da diferença de sazonalidade entre os grupos. As demais versões passam e confirmam o resultado principal: corte de 5%, população na mancha, sem Porto Alegre, sem os municípios da enchente de set/2023 e estoque B.
+
+**Grupo de exposição baixa: só descritivo.** Ele falha no teste de pré-tendências **inclusive no placebo** de maio/2023 (p = 0,041). A queda que aparece em 2025–2026 continua uma tendência anterior à enchente.
+
+**Hipótese para a recuperação rápida.** Uma explicação compatível com o momento da recuperação é o **Apoio Financeiro** federal (MP 1.230/2024). Ele pagou duas parcelas de R$ 1.412, em julho e agosto de 2024, a trabalhadores de estabelecimentos na mancha de inundação. Exigia adesão do empregador e a manutenção dos vínculos, e cerca de 100 mil trabalhadores receberam. **Não há dados por município para testar essa hipótese**, então ela não entra no modelo.
+
+### Método
+
+- **Estoque CLT mensal por município e seção.** Âncora na RAIS tipo CLT de 31/12/2023, somada ao saldo acumulado do CAGED (`mv_estoque_clt_mensal`). A conferência com a RAIS de 2024 e 2025, que não entram na conta, dá +0,31% e +0,18% no RS.
+- **Índice dessazonalizado.** Cada município tem o índice com abr/2024 = 100 e a **sua própria sazonalidade removida**. O perfil sazonal é fixo, estimado só de jan/2022 a abr/2024, com o mesmo método do gap sazonal da página 3. Sem esse ajuste, os grupos têm sazonalidades diferentes: o grupo alto é dominado pelos serviços de Porto Alegre. Isso fazia o teste de pré-tendências rejeitar mesmo sem tendência alguma.
+- **Estudo de evento e diferença em diferenças.** Efeitos fixos de município e de mês, com peso pelo emprego de abr/2024. Os efeitos fixos de município são removidos pela média de cada município (Frisch-Waugh-Lovell).
+- **Testes e intervalos:**
+  - Com poucos municípios tratados, e Porto Alegre pesando muito, o erro-padrão agrupado analítico **rejeita demais**: num painel sintético sem efeito, o teste F dos 27 coeficientes pré rejeitou 80% das vezes a 5%.
+  - Por isso, os **p-valores** vêm do bootstrap *wild cluster* restrito (pesos de Webb), que rejeitou 2% das vezes nesse mesmo teste.
+  - Os **intervalos** vêm do bootstrap por município: 999 reamostragens, com todos os coeficientes de uma vez.
+- **Placebo fora da amostra.** Uma enchente falsa em mai/2023, com a sazonalidade estimada só até abr/2023. No grupo alto, o "efeito" foi +0,06 ponto (p = 0,92), e o teste conjunto dos meses seguintes deu p = 0,38. O desenho não inventa efeito onde não houve enchente.
+- **Testes do código.** Todo o método foi testado antes num painel sintético com efeito conhecido. A estimação recupera o efeito plantado, detecta uma pré-tendência plantada, e o bootstrap rápido dá o mesmo p-valor da versão direta.
+
+### Páginas do relatório (Power BI) e de onde vêm os dados
+
+| Página | Views / tabelas (esquema `relatorio`) |
+|---|---|
+| 1. Contexto | `vw_contexto_mensal`, `vw_perfil_setorial_2023`, `vw_mapa_municipios` |
+| 2. O choque | `vw_saldo_mensal_rs` (mai e jun/2024 em destaque), `vw_saldo_mensal_grupo` |
+| 3. Setores | `res_setor_mensal`, `res_setor_recuperacao` |
+| 4. Atingidos × sem exposição direta | **`vw_estudo_evento_principal`** (gráfico principal: estudo de evento mensal, A e B), `vw_did_principal_vs_ajustado`, `res_did`, `res_especificacoes` |
+| 5. CLT × estatutários | `vw_rais_tipo_vinculo`, `vw_rais_did_anual` |
+| 6. Metodologia e qualidade | `vw_conclusoes`, `vw_resumo_qualidade`, `vw_pretendencias_resumo`, `res_placebo`, `res_placebo_evento`, `tb_validacao_caged`, `vw_conferencia_estoque`, `tb_fontes` |
+
+O Power BI conecta com o usuário `powerbi_leitor`. Ele só tem leitura no esquema `relatorio`; a senha fica no `.env`.
+
 ## Estrutura
 
 ```
@@ -204,10 +255,11 @@ data/           dados baixados (fora do Git)
 - **A RAIS inclui servidores estatutários** (414.771 vínculos no RS em 2023), e o CAGED não inclui. A RAIS do PDET separa o tipo de vínculo: as comparações com o CAGED usam só o grupo "tipo CLT".
 - **A exposição pelo Ipea é um piso.** O Ipea não localizou o endereço de parte dos empregos, em alguns municípios pequenos mais de 60% (coluna `pct_vinc_nao_localizados`). Um município pode estar no grupo "baixo" ou "sem exposição direta" só porque os endereços não foram encontrados.
 - **"Sem exposição direta" não quer dizer "não afetado".** Esse grupo inclui municípios com decreto que sofreram efeitos indiretos (estradas, cadeias de fornecimento), o que puxa a estimativa do efeito para zero. Por isso há o teste com controle só dos 79 sem decreto. Mesmo nesses 79, 20 têm alguma população dentro da mancha, no máximo 1,3%.
-- **Enchente anterior no período de comparação:** 20 municípios estavam em calamidade em set/2023 (10 deles no grupo alto), dentro do período pré-enchente. Isso afeta o teste de tendências paralelas e é tratado como teste de robustez.
+- **Enchente anterior no período de comparação:** 20 municípios estavam em calamidade em set/2023 (10 deles no grupo alto), dentro do período pré-enchente. Isso afeta o teste de tendências paralelas e é tratado como teste de robustez. No placebo de mai/2023, o resultado do grupo alto não muda sem esses municípios.
+- **Poucos municípios tratados e um peso dominante.** Porto Alegre responde por cerca de 60% do emprego do grupo alto. Os intervalos são largos, e por isso o relatório apresenta o pior caso como incerteza, não como estimativa.
+- **O CAGED mede o vínculo formal, não o trabalho efetivo.** Programas que mantêm o vínculo, como o Apoio Financeiro, podem segurar o estoque CLT mesmo com a atividade parada. Sem dados por município, isso não pôde ser separado do efeito da enchente.
 - *(lista atualizada a cada fase)*
 
 ## Próximos passos
 
-- **Fase 4 – regressões em Python, resultados no PostgreSQL:** estimar o efeito (diferença em diferenças / event-study mensal) em Python, mas **gravar coeficientes, intervalos e séries em tabelas e views do PostgreSQL**, que o Power BI lê. Os testes de robustez da Fase 3 entram todos.
-- **Fase 4:** páginas do relatório (contexto, choque, setores, atingidos × sem exposição direta, CLT × estatutários, metodologia), com views no esquema `relatorio`.
+- **Fase 4 – página 3 (setores):** revisar a tabela de queda máxima e meses até recuperar por seção (grupos alto e sem exposição direta).
