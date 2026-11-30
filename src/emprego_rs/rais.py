@@ -224,17 +224,19 @@ def _copiar_para_temporaria(conn: psycopg.Connection, tabela_temp: str, molde: s
 
 
 def carregar_municipios(conn: psycopg.Connection, municipios: pl.DataFrame) -> int:
-    """Insere ou atualiza nome/coordenadas. Não mexe em grupo, intensidade etc."""
+    """Insere os municípios que ainda não existem. Os que já existem NÃO são alterados.
+
+    Desde a Fase 3, nome e coordenada da sede vêm do IBGE (atingidos.py), um
+    critério único para os 497. Se esta carga atualizasse, voltaria a gravar os
+    nomes e coordenadas do portal por cima da correção.
+    """
     with conn.transaction():
         _copiar_para_temporaria(conn, "tmp_municipio", "dim_municipio", municipios)
         cursor = conn.execute(
             """
             INSERT INTO dim_municipio (cod_ibge, nome, latitude, longitude)
             SELECT cod_ibge, nome, latitude, longitude FROM tmp_municipio
-            ON CONFLICT (cod_ibge) DO UPDATE
-               SET nome = EXCLUDED.nome,
-                   latitude = EXCLUDED.latitude,
-                   longitude = EXCLUDED.longitude
+            ON CONFLICT (cod_ibge) DO NOTHING
             """
         )
         return cursor.rowcount

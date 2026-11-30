@@ -50,7 +50,8 @@ def main() -> int:
         novas = aplicar_migracoes(conn)
         if novas:
             print(f"  migrações aplicadas agora: {novas}")
-        print(f"  dim_municipio:     {carregar_municipios(conn, dados.municipios)} linhas gravadas")
+        # Só insere municípios novos: nome e sede já vêm do IBGE (Fase 3, atingidos.py).
+        print(f"  dim_municipio:     {carregar_municipios(conn, dados.municipios)} municípios novos")
         print(f"  fato_estoque_rais: {carregar_estoque(conn, dados.estoque)} linhas gravadas")
 
         print("\n4) Conferência: total do RS por ano (view vw_estoque_rais_rs)")

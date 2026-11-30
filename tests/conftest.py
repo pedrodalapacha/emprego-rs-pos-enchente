@@ -33,7 +33,8 @@ def inserir_dimensoes_teste():
 
     def _inserir(conexao):
         conexao.execute(
-            "INSERT INTO dim_municipio (cod_ibge, nome, grupo) VALUES (%s, 'Município Teste', 'calamidade')",
+            "INSERT INTO dim_municipio (cod_ibge, nome, decreto_estadual, pct_vinc_mancha)"
+            " VALUES (%s, 'Município Teste', 'calamidade', 50)",
             (MUNICIPIO_TESTE,),
         )
         conexao.execute(

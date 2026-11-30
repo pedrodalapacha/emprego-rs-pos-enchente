@@ -1,6 +1,6 @@
 # Emprego no RS depois da enchente de 2024
 
-> Projeto de portfólio em Python + SQL (PostgreSQL). **Em construção:** Fase 2 de 7.
+> Projeto de portfólio em Python + SQL (PostgreSQL). **Em construção:** Fase 3 de 7.
 
 ## Pergunta
 
@@ -15,7 +15,7 @@ Qual foi o impacto da enchente de maio de 2024 no emprego formal do Rio Grande d
 | 0 | Estrutura do repositório e banco PostgreSQL 18 (Docker) |
 | 1 | RAIS do portal RS (estoque 2022–2023, hoje só referência) |
 | 2 | Novo CAGED mensal (validado contra o número oficial) e RAIS Vínculos do PDET 2023–2025 |
-| 3 | Municípios atingidos e intensidade (Portaria MIDR nº 1.802/2024 + Nota Técnica IPEA) |
+| 3 | Exposição de cada município à enchente (% dos empregos na mancha de inundação, Ipea) + nomes e sedes do IBGE |
 | 4 | **Views analíticas no PostgreSQL, pensadas para alimentar o relatório:** índice de emprego, setores, atingidos × não atingidos, CLT × estatutários |
 | 5 | Aberturas e baixas de empresas (dados abertos do CNPJ) |
 | 6 | Desempenho do banco (índices, `EXPLAIN ANALYZE`) |
@@ -30,11 +30,14 @@ Qual foi o impacto da enchente de maio de 2024 no emprego formal do Rio Grande d
 | RAIS agregada, portal dados.rs.gov.br | estoque anual de vínculos, 2022–2023 (**só referência**) | 1 |
 | RAIS Vínculos, microdados (MTE/PDET) | estoque anual por município, setor e tipo de vínculo, 2023–2025 (**série principal**) | 2 |
 | Novo CAGED, microdados (MTE/PDET) | admissões e desligamentos mensais | 2 |
-| Portaria MIDR nº 1.802/2024 + Nota Técnica IPEA | municípios atingidos e intensidade | 3 |
+| Ipea, Nota Técnica nº 01 (2024) | % dos empregos formais dentro da mancha de inundação (**definição principal**) | 3 |
+| IBGE, mancha de inundação `mancha_v3` (INPE/ANA) | população dentro da mancha | 3 |
+| Decretos RS 57.626/2024 e 57.197/2023 | calamidade/emergência em 2024; calamidade na enchente de set/2023 | 3 |
+| IBGE, Localidades 2022 e API de localidades | nomes oficiais, sedes municipais, regiões geográficas | 3 |
 | Dados abertos do CNPJ (Receita Federal) | aberturas e baixas de empresas | 5 |
 | CNAE 2.x (IBGE/CONCLA) | hierarquia de setores | 2 |
 
-## Como rodar (até a Fase 2)
+## Como rodar (até a Fase 3)
 
 Pré-requisitos: [Docker Desktop](https://www.docker.com/products/docker-desktop/) e [uv](https://docs.astral.sh/uv/).
 
@@ -49,6 +52,8 @@ uv run python scripts/carregar_rais.py       # Fase 1: baixa (~780 KB) e carrega
 uv run python scripts/carregar_cnae.py       # Fase 2: dimensão de setores (CNAE)
 uv run python scripts/carregar_caged.py      # Fase 2: baixa (~2,9 GB, ~20 min) e carrega o Novo CAGED do RS
 uv run python scripts/validar_caged.py       # Fase 2: compara com a série oficial do MTE
+uv run python scripts/carregar_rais_pdet.py  # Fase 2: baixa (~2 GB) e carrega a RAIS Vínculos 2023-2025
+uv run python scripts/carregar_atingidos.py  # Fase 3: exposição à enchente, nomes e sedes do IBGE (~15 MB)
 uv run pytest                                # roda os testes
 ```
 
@@ -148,6 +153,36 @@ Ficam na tabela de qualidade as subclasses 8630505 (229 vínculos em 3 anos) e 9
 
 Por município × seção, 8.123 das 10.437 células são idênticas. A maior diferença está em Porto Alegre, seção O (Administração Pública): +9.591 no PDET. A explicação mais provável é o reprocessamento: o portal foi montado com a versão anterior da RAIS 2023, e o arquivo atual do PDET foi regerado em maio de 2026. Como nenhuma das duas regras (com ou sem abandonados) reproduz o portal, as duas séries **não devem ser misturadas**.
 
+## Fase 3: exposição dos municípios à enchente
+
+**O problema de desenho.** Se "atingido" fosse ter decreto, sobrariam 79 municípios de controle, com só 6,5% dos empregos CLT do RS e concentrados no extremo sul e na fronteira oeste. Antes da enchente, esse grupo já tinha uma sazonalidade diferente. Por isso a exposição é medida pela **intensidade**.
+
+**Definição principal: % dos empregos formais dentro da mancha de inundação** (Ipea, Nota Técnica nº 01, a partir do eSocial de abril de 2024 e da mancha de inundação do INPE/ANA). Os grupos são calculados pelo próprio banco, em colunas geradas da `dim_municipio`:
+
+| Grupo (`grupo_exposicao`) | Regra | Municípios | Empregos CLT 2023 | % do RS |
+|---|---|---|---|---|
+| alto | ≥ 10% dos empregos na mancha | 43 | 950.208 | 35,2% |
+| baixo | > 0 e < 10% | 69 | 578.063 | 21,4% |
+| sem exposição direta | 0%, ou sem decreto (não avaliado pelo Ipea) | 385 | 1.167.707 | 43,3% |
+
+**Por que esta definição.** Comparamos três definições com o CAGED de jan/2022 a abr/2024: decreto, % da população na mancha e % dos empregos na mancha. Medimos a diferença de tendência do grupo mais atingido em relação ao controle, em pontos do índice de emprego CLT por ano, com efeitos fixos de município e de mês:
+
+| Definição | Grupo mais atingido × controle | p |
+|---|---|---|
+| Decreto (calamidade × sem decreto) | +0,62 | 0,29 |
+| % da população na mancha (≥ 5%) | +0,38 | 0,48 |
+| **% dos empregos na mancha (≥ 10%)** | **−0,06** | **0,89** |
+
+A definição pelos empregos mede a exposição no mesmo resultado que estudamos, tem as tendências pré-enchente mais parecidas e um grupo de controle grande.
+
+**Testes de robustez previstos (Fase 4):** corte de 5% (`grupo_exposicao_corte5`: 56 / 56 / 385); intensidade contínua (`pct_vinc_mancha`); grupos pela população na mancha; grupos pelo decreto; sem Porto Alegre (cerca de 60% dos empregos do grupo alto); sem os 20 municípios da enchente de set/2023 (`calamidade_set2023`; 10 deles estão no grupo alto); controle só com os 79 sem decreto; e sem ponderação por emprego.
+
+**Fontes e escolhas:**
+- **Decreto de referência:** Decreto RS 57.626, de 21/05/2024, com 78 municípios em calamidade e 340 em emergência. **A lista federal (Portaria MIDR nº 1.802/2024) não pôde ser obtida automaticamente.** O registro do IBGE fica atrás de uma verificação anti-robô, e o texto não foi localizado no DOU.
+- **Ipea:** a tabela vem de um PDF. A extração às vezes perde um dígito dos totais, então usamos só os **percentuais**, que vêm íntegros. Conferência: a soma dos empregos atingidos dá 334.571, contra 334,6 mil publicados.
+- **Nomes e coordenadas:** vêm agora do IBGE, com um critério único para os 497 municípios: a **sede municipal** (Localidades 2022). As coordenadas do portal RS também eram sedes (mediana de 0,4 km da sede do IBGE), não centroides (mediana de 3,8 km). Isso corrigiu Pinto Bandeira e três nomes: Entre-Ijuís, Sant'Ana do Livramento e Vespasiano Corrêa.
+- **Regiões geográficas imediatas e intermediárias do IBGE** (2017): substituem as mesorregiões, que estavam vazias.
+
 ## Estrutura
 
 ```
@@ -168,13 +203,14 @@ data/           dados baixados (fora do Git)
 - Os códigos de município da Receita Federal são diferentes dos do IBGE e precisam de uma tabela de conversão (Fase 5).
 - **O estoque anual (RAIS) começa em 2023.** A série principal vem do PDET no formato novo, e 2022 existe só no formato antigo (ver Fase 2). Para 2022 há apenas a referência do portal RS, que não deve ser misturada com o PDET.
 - **A RAIS inclui servidores estatutários** (414.771 vínculos no RS em 2023), e o CAGED não inclui. A RAIS do PDET separa o tipo de vínculo: as comparações com o CAGED usam só o grupo "tipo CLT".
-- **Coordenada errada na fonte:** Pinto Bandeira (4314548) vem no dee-5474 com latitude -54,45 e longitude -29,10, um ponto fora do RS. Trocar as duas também não resolve. A coordenada foi gravada como nula e será preenchida com a lista do IBGE na Fase 3.
+- **A exposição pelo Ipea é um piso.** O Ipea não localizou o endereço de parte dos empregos, em alguns municípios pequenos mais de 60% (coluna `pct_vinc_nao_localizados`). Um município pode estar no grupo "baixo" ou "sem exposição direta" só porque os endereços não foram encontrados.
+- **"Sem exposição direta" não quer dizer "não afetado".** Esse grupo inclui municípios com decreto que sofreram efeitos indiretos (estradas, cadeias de fornecimento), o que puxa a estimativa do efeito para zero. Por isso há o teste com controle só dos 79 sem decreto. Mesmo nesses 79, 20 têm alguma população dentro da mancha, no máximo 1,3%.
+- **Enchente anterior no período de comparação:** 20 municípios estavam em calamidade em set/2023 (10 deles no grupo alto), dentro do período pré-enchente. Isso afeta o teste de tendências paralelas e é tratado como teste de robustez.
 - *(lista atualizada a cada fase)*
 
 ## Próximos passos
 
-- **RAIS do PDET:** aplicar a migração 005 e carregar 2023, 2024 e 2025 (`scripts/carregar_rais_pdet.py`).
-- **Fase 3 – Pinto Bandeira:** corrigir a coordenada (hoje nula) com a lista oficial de municípios do IBGE.
+- **Fase 4 – regressões em Python, resultados no PostgreSQL:** estimar o efeito (diferença em diferenças / event-study mensal) em Python, mas **gravar coeficientes, intervalos e séries em tabelas e views do PostgreSQL**, que o Power BI lê. Os testes de robustez da Fase 3 entram todos.
 - **Antes da Fase 4 – subclasse 8630505:** aparece de forma consistente no CAGED (134 células, jun/2022 a set/2026) e na RAIS (78 vínculos em 2023). A API do IBGE lista a classe 86305 com as subclasses 01, 02, 03, 04, 06, 07 e 99. O buraco no 05 indica um **código extinto**, o mesmo caso das 24 subclasses antigas já tratadas. Plano:
   1. Procurar a descrição na CONCLA.
   2. Incluir 8630505 na `dim_cnae` com `vigente = false`, a hierarquia da classe 86305 (seção Q) e a descrição da CONCLA, ou "Subclasse extinta (descrição não localizada)" se ela não for encontrada.

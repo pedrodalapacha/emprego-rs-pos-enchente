@@ -64,14 +64,20 @@ def test_saldo_e_cod_ibge6_sao_calculados(conn, inserir_dimensoes_teste):
 @pytest.mark.parametrize(
     "comando",
     [
-        # grupo fora da lista permitida
-        f"INSERT INTO dim_municipio (cod_ibge, nome, grupo) VALUES ({MUNICIPIO_TESTE}, 'X', 'xyz')",
+        # decreto fora da lista permitida
+        f"INSERT INTO dim_municipio (cod_ibge, nome, decreto_estadual) VALUES ({MUNICIPIO_TESTE}, 'X', 'xyz')",
         # município fora do RS (3550308 = São Paulo)
         "INSERT INTO dim_municipio (cod_ibge, nome) VALUES (3550308, 'X')",
         # percentual acima de 100
-        f"INSERT INTO dim_municipio (cod_ibge, nome, pct_pop_atingida) VALUES ({MUNICIPIO_TESTE}, 'X', 120)",
-        # município "ignorado" não pode ter grupo de tratamento
-        "UPDATE dim_municipio SET grupo = 'calamidade' WHERE cod_ibge = 4399999",
+        f"INSERT INTO dim_municipio (cod_ibge, nome, decreto_estadual, pct_vinc_mancha)"
+        f" VALUES ({MUNICIPIO_TESTE}, 'X', 'calamidade', 120)",
+        # município "ignorado" não pode ter decreto nem exposição
+        "UPDATE dim_municipio SET decreto_estadual = 'calamidade' WHERE cod_ibge = 4399999",
+        # o Ipea só avaliou municípios com decreto: % sem decreto é incoerente
+        f"INSERT INTO dim_municipio (cod_ibge, nome, decreto_estadual, pct_vinc_mancha)"
+        f" VALUES ({MUNICIPIO_TESTE}, 'X', 'sem_decreto', 3)",
+        # e todo município com decreto precisa do % do Ipea
+        f"INSERT INTO dim_municipio (cod_ibge, nome, decreto_estadual) VALUES ({MUNICIPIO_TESTE}, 'X', 'emergencia')",
         # hierarquia CNAE incoerente (classe não começa pela subclasse)
         "INSERT INTO dim_cnae (subclasse, desc_subclasse, classe, desc_classe, grupo, desc_grupo,"
         " divisao, desc_divisao, secao, desc_secao)"
@@ -90,9 +96,39 @@ def test_check_bloqueia_dado_invalido(conn, comando):
 
 def test_municipio_ignorado_existe_e_esta_marcado(conn):
     linha = conn.execute(
-        "SELECT cod_ibge6, ignorado, grupo FROM dim_municipio WHERE cod_ibge = 4399999"
+        "SELECT cod_ibge6, ignorado, grupo_exposicao, grupo_exposicao_corte5 FROM dim_municipio WHERE cod_ibge = 4399999"
     ).fetchone()
-    assert linha == (439999, True, None)
+    assert linha == (439999, True, None, None)
+
+
+@pytest.mark.parametrize(
+    "decreto, pct, esperado_10, esperado_5",
+    [
+        ("sem_decreto", None, "sem_exposicao_direta", "sem_exposicao_direta"),  # os 79 sem decreto
+        ("emergencia", 0, "sem_exposicao_direta", "sem_exposicao_direta"),
+        ("emergencia", 4.9, "baixo", "baixo"),
+        ("emergencia", 5, "baixo", "alto"),
+        ("calamidade", 9.9, "baixo", "alto"),
+        ("calamidade", 10, "alto", "alto"),
+    ],
+)
+def test_grupo_exposicao_gerado_pelo_banco(conn, decreto, pct, esperado_10, esperado_5):
+    with conn.transaction(force_rollback=True):
+        conn.execute(
+            "INSERT INTO dim_municipio (cod_ibge, nome, decreto_estadual, pct_vinc_mancha) VALUES (%s, 'X', %s, %s)",
+            (MUNICIPIO_TESTE, decreto, pct),
+        )
+        grupos = conn.execute(
+            "SELECT grupo_exposicao, grupo_exposicao_corte5 FROM dim_municipio WHERE cod_ibge = %s", (MUNICIPIO_TESTE,)
+        ).fetchone()
+    assert grupos == (esperado_10, esperado_5)
+
+
+def test_so_o_ignorado_fica_sem_grupo(conn):
+    sem_grupo = conn.execute(
+        "SELECT cod_ibge FROM dim_municipio WHERE grupo_exposicao IS NULL OR grupo_exposicao_corte5 IS NULL"
+    ).fetchall()
+    assert sem_grupo == [(4399999,)]
 
 
 def test_competencia_precisa_ser_dia_1(conn, inserir_dimensoes_teste):
