@@ -310,7 +310,7 @@ O código 00WI ajuda a localizar a despesa no Portal da Transparência, mas lá 
 ## Estrutura
 
 ```
-sql/            migrações versionadas (001_ a 014_); 008 em diante criam o esquema "relatorio"
+sql/            migrações versionadas (001_ a 015_); 008 em diante criam o esquema "relatorio"
 src/emprego_rs/ código Python reutilizável (configuração, conexão, cargas, estimação)
 scripts/        comandos executáveis (cargas, validação, estimação, atualizar_relatorio.py)
 tests/          testes (pytest), incluindo a estimação em painel sintético com efeito conhecido

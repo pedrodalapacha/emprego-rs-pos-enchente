@@ -163,3 +163,10 @@ def test_saldo_da_mv_bate_com_o_caged_por_mes(conn):
         """
     ).fetchone()[0]
     assert diferentes == 0
+
+
+def test_pagina6_conclusao_8_tem_a_regra_do_tcu(conn):
+    # Migração 015: a contrapartida do Apoio Financeiro, segundo o TCU (vínculos mantidos por pelo menos quatro meses).
+    texto = conn.execute("SELECT texto FROM relatorio.t_conclusoes WHERE ordem = 8").fetchone()[0]
+    assert "pelo menos quatro meses (dois de benefício e dois seguintes), segundo o TCU" in texto
+    assert "exigência de manter os vínculos" not in texto
