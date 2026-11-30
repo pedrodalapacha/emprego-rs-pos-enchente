@@ -30,6 +30,14 @@ ARQUIVO_LAYOUT_CAGED = PASTA_DADOS / "raw" / "caged" / "layout_novo_caged_movime
 # Subclasses que NÃO podem entrar na dim_cnae (decisão registrada no README).
 SUBCLASSES_FORA_DA_DIMENSAO = {"9999999"}
 
+# Subclasses da CNAE 2.0 ORIGINAL (CONCLA, estrutura detalhada de nov/2006) que
+# foram extintas, não estão na API do IBGE nem no layout do CAGED, mas ainda
+# aparecem nos microdados. Descrição copiada da estrutura da CONCLA (p. 51).
+SUBCLASSES_CNAE20_ORIGINAL = {
+    # Unida depois à 8630504 "Atividade odontológica" (por isso o buraco no 05).
+    "8630505": "ATIVIDADE ODONTOLÓGICA SEM RECURSOS PARA REALIZAÇÃO DE PROCEDIMENTOS CIRÚRGICOS",
+}
+
 COLUNAS_DIM = [
     "subclasse", "desc_subclasse", "classe", "desc_classe", "grupo", "desc_grupo",
     "divisao", "desc_divisao", "secao", "desc_secao", "vigente", "origem",
@@ -76,27 +84,51 @@ def ler_subclasses_layout_caged(caminho: Path) -> pl.DataFrame:
     ).drop_nulls("subclasse")
 
 
-def montar_dim_cnae(ibge: pl.DataFrame, layout_caged: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Junta IBGE + subclasses antigas do CAGED. Retorna (dimensão, códigos deixados de fora)."""
-    vigentes = ibge.with_columns(vigente=pl.lit(True), origem=pl.lit("IBGE"))
+def _herdar_hierarquia(antigas: pl.DataFrame, ibge: pl.DataFrame, origem: str) -> pl.DataFrame:
+    """(subclasse, descricao) -> linhas da dimensão com a hierarquia da classe no IBGE.
+
+    Subclasse extinta cuja classe (5 primeiros dígitos) não existe no IBGE é erro.
+    """
+    hierarquia_classes = ibge.drop("subclasse", "desc_subclasse").unique("classe")
+    com_hierarquia = (
+        antigas.with_columns(pl.col("subclasse").str.slice(0, 5).alias("classe"))
+        .join(hierarquia_classes, on="classe", how="left")
+        .rename({"descricao": "desc_subclasse"})
+        .with_columns(vigente=pl.lit(False), origem=pl.lit(origem))
+    )
+    sem_classe = com_hierarquia.filter(pl.col("desc_classe").is_null())
+    if sem_classe.height:
+        raise ErroCnae(f"Subclasses antigas ({origem}) sem classe no IBGE: {sem_classe['subclasse'].to_list()}")
+    return com_hierarquia.select(COLUNAS_DIM)
+
+
+def montar_dim_cnae(
+    ibge: pl.DataFrame, layout_caged: pl.DataFrame, extintas: dict[str, str] | None = None
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Junta IBGE + antigas do layout do CAGED + extintas da CNAE 2.0 original.
+
+    Retorna (dimensão, códigos deixados de fora). `extintas` = {subclasse: descrição};
+    padrão SUBCLASSES_CNAE20_ORIGINAL (os testes passam a sua própria lista).
+    """
+    extintas = SUBCLASSES_CNAE20_ORIGINAL if extintas is None else extintas
+    vigentes = ibge.with_columns(vigente=pl.lit(True), origem=pl.lit("IBGE")).select(COLUNAS_DIM)
 
     so_no_caged = layout_caged.filter(~pl.col("subclasse").is_in(ibge["subclasse"].implode()))
     fora = so_no_caged.filter(pl.col("subclasse").is_in(list(SUBCLASSES_FORA_DA_DIMENSAO)))
-    legado = so_no_caged.filter(~pl.col("subclasse").is_in(list(SUBCLASSES_FORA_DA_DIMENSAO)))
-
-    # Hierarquia das antigas = hierarquia da classe (5 primeiros dígitos) no IBGE.
-    hierarquia_classes = ibge.drop("subclasse", "desc_subclasse").unique("classe")
-    legado = (
-        legado.with_columns(pl.col("subclasse").str.slice(0, 5).alias("classe"))
-        .join(hierarquia_classes, on="classe", how="left")
-        .rename({"descricao": "desc_subclasse"})
-        .with_columns(vigente=pl.lit(False), origem=pl.lit("CAGED_LEGADO"))
+    legado = _herdar_hierarquia(
+        so_no_caged.filter(~pl.col("subclasse").is_in(list(SUBCLASSES_FORA_DA_DIMENSAO))), ibge, "CAGED_LEGADO"
     )
-    sem_classe = legado.filter(pl.col("desc_classe").is_null())
-    if sem_classe.height:
-        raise ErroCnae(f"Subclasses antigas sem classe no IBGE: {sem_classe['subclasse'].to_list()}")
 
-    dim = pl.concat([vigentes.select(COLUNAS_DIM), legado.select(COLUNAS_DIM)]).sort("subclasse")
+    # Extintas da CNAE 2.0 original: só entram se nenhuma outra fonte já trouxer o código.
+    ja_existentes = set(vigentes["subclasse"]) | set(legado["subclasse"])
+    novas = {cod: desc for cod, desc in extintas.items() if cod not in ja_existentes}
+    original = _herdar_hierarquia(
+        pl.DataFrame({"subclasse": list(novas), "descricao": list(novas.values())},
+                     schema={"subclasse": pl.String, "descricao": pl.String}),
+        ibge, "CNAE20_ORIGINAL",
+    )
+
+    dim = pl.concat([vigentes, legado, original]).sort("subclasse")
     return dim, fora
 
 

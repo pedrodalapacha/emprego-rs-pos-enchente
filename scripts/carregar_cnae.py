@@ -32,7 +32,8 @@ def main() -> int:
     layout = ler_subclasses_layout_caged(ARQUIVO_LAYOUT_CAGED)
     dim, fora = montar_dim_cnae(ibge, layout)
     print(f"  IBGE (vigentes): {ibge.height}")
-    print(f"  antigas do CAGED (vigente = false): {dim.filter(~dim['vigente']).height}")
+    for origem, n in dim.filter(~dim["vigente"]).group_by("origem").len().sort("origem").iter_rows():
+        print(f"  extintas, origem {origem} (vigente = false): {n}")
     print(f"  deixadas FORA da dimensão: {fora.rows()}")
 
     print("\n3) Carga")

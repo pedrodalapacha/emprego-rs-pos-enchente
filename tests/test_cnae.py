@@ -48,7 +48,7 @@ def test_ibge_com_subclasse_repetida_da_erro():
 
 
 def test_subclasse_antiga_herda_hierarquia_da_classe():
-    dim, _ = montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), LAYOUT)
+    dim, _ = montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), LAYOUT, extintas={})
     antiga = dim.filter(pl.col("subclasse") == "4713001").row(0, named=True)
     assert antiga["classe"] == "47130"
     assert antiga["desc_classe"] == "CLASSE 47130"
@@ -59,7 +59,7 @@ def test_subclasse_antiga_herda_hierarquia_da_classe():
 
 def test_9999999_fica_fora_da_dimensao():
     # Se entrasse, cairia na divisão 99 (seção U) e contaria num setor real.
-    dim, fora = montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), LAYOUT)
+    dim, fora = montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), LAYOUT, extintas={})
     assert "9999999" not in dim["subclasse"].to_list()
     assert fora["subclasse"].to_list() == ["9999999"]
     assert dim.height == 4  # 3 do IBGE + 1 antiga
@@ -68,12 +68,37 @@ def test_9999999_fica_fora_da_dimensao():
 def test_subclasse_antiga_sem_classe_da_erro():
     layout = pl.DataFrame({"subclasse": ["1234567"], "descricao": ["inexistente"]})
     with pytest.raises(ErroCnae, match="sem classe"):
-        montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), layout)
+        montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), layout, extintas={})
+
+
+def test_extinta_da_cnae20_original_herda_hierarquia():
+    dim, _ = montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), LAYOUT, extintas={"4711399": "EXTINTA TESTE"})
+    linha = dim.filter(pl.col("subclasse") == "4711399").row(0, named=True)
+    assert (linha["classe"], linha["secao"], linha["desc_subclasse"]) == ("47113", "G", "EXTINTA TESTE")
+    assert (linha["vigente"], linha["origem"]) == (False, "CNAE20_ORIGINAL")
+
+
+def test_extinta_que_ja_existe_em_outra_fonte_nao_duplica():
+    # 4713001 já vem do layout do CAGED: a origem CAGED_LEGADO prevalece.
+    dim, _ = montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), LAYOUT, extintas={"4713001": "X"})
+    assert dim.filter(pl.col("subclasse") == "4713001")["origem"].to_list() == ["CAGED_LEGADO"]
+
+
+def test_extinta_sem_classe_da_erro():
+    with pytest.raises(ErroCnae, match="CNAE20_ORIGINAL"):
+        montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), LAYOUT, extintas={"1234567": "X"})
+
+
+def test_lista_real_tem_8630505_na_classe_86305():
+    from emprego_rs.cnae import SUBCLASSES_CNAE20_ORIGINAL
+
+    assert list(SUBCLASSES_CNAE20_ORIGINAL) == ["8630505"]
+    assert SUBCLASSES_CNAE20_ORIGINAL["8630505"].startswith("ATIVIDADE ODONTOLÓGICA SEM RECURSOS")
 
 
 @pytest.mark.integracao
 def test_carga_cnae_idempotente(conn):
-    dim, _ = montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), LAYOUT)
+    dim, _ = montar_dim_cnae(ler_subclasses_ibge(JSON_IBGE), LAYOUT, extintas={})
     # Prefixo 0000 garante códigos fictícios, que não colidem com a CNAE real.
     dim = dim.with_columns(("000" + pl.col("subclasse").str.slice(3)).alias("subclasse"))
     dim = dim.with_columns(

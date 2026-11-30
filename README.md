@@ -69,9 +69,8 @@ uv run pytest                                # roda os testes
 - **Coleta:** 171 arquivos `.7z` do FTP do PDET (57 meses × MOV, FOR e EXC, ~2,9 GB). Cada arquivo é recortado para o RS (UF 43) e guardado em Parquet. O download continua de onde parou se a conexão cair.
 - **Valores líquidos:** para cada competência × município × subclasse, soma `MOV + FOR − EXC`. FOR são declarações entregues fora do prazo, e EXC são exclusões de declarações já enviadas. Cada uma é atribuída à competência a que se refere, não ao mês do arquivo.
 - **Resultado:** 1.468.485 células em `fato_emprego_mensal`. Saldo do RS no período: +290.494 empregos formais. Só em maio e junho de 2024: **−30.573**.
-- **Setores sem código válido:** 142 células vão para `qualidade_emprego_sem_subclasse`. Elas entram nos totais do estado (`vw_emprego_rs_mensal`), mas não nas análises por setor:
-  - `9999999` ("Não identificado"): fica fora da `dim_cnae` porque a regra de hierarquia o colocaria na divisão 99 (Organismos Internacionais), um setor real (8 células).
-  - `8630505`: aparece nos microdados de jun/2022 a set/2026, mas não existe na CNAE do IBGE nem no layout do CAGED (134 células).
+- **Setores sem código válido:** só `9999999` ("Não identificado", 8 células) vai para `qualidade_emprego_sem_subclasse`. Ele entra nos totais do estado (`vw_emprego_rs_mensal`), mas não nas análises por setor. Fica fora da `dim_cnae` porque a regra de hierarquia o colocaria na divisão 99 (Organismos Internacionais), um setor real.
+- **Subclasse extinta 8630505:** aparece nos microdados (134 células do CAGED, de jun/2022 a set/2026, e 229 vínculos da RAIS em 2023–2025). Não está na API do IBGE nem no layout do CAGED, mas existe na **estrutura original da CNAE 2.0** (CONCLA, nov/2006) como "Atividade odontológica sem recursos para realização de procedimentos cirúrgicos". Depois ela foi unida à 8630504 "Atividade odontológica", e daí vem o buraco no 05 da classe 86305. Entra na `dim_cnae` com `vigente = false`, origem `CNAE20_ORIGINAL` (migração 007) e a hierarquia da classe 86305 (seção Q). A validação continua em 57/57.
 
 ### Validação contra o número oficial
 
@@ -141,7 +140,7 @@ O código 999 aparece nos dados (24 vínculos em 2023), mas não está no dicion
 
 Conferência com o CAGED: a variação do estoque "tipo CLT" foi de +54.972 em 2024 e +48.638 em 2025. O saldo do CAGED no mesmo período foi de +63.588 e +45.090. As duas fontes medem coisas diferentes (fluxo declarado no mês × estoque declarado no fim do ano), então a diferença é esperada. A comparação detalhada fica para a Fase 4.
 
-Ficam na tabela de qualidade as subclasses 8630505 (229 vínculos em 3 anos) e 9999999 (2 vínculos).
+Fica na tabela de qualidade só a subclasse 9999999 (2 vínculos). A 8630505, extinta, entra na `dim_cnae` (ver Fase 2, Novo CAGED).
 
 **Diferença com o portal RS em 2023** (estoque do RS em 31/12/2023):
 
@@ -211,8 +210,4 @@ data/           dados baixados (fora do Git)
 ## Próximos passos
 
 - **Fase 4 – regressões em Python, resultados no PostgreSQL:** estimar o efeito (diferença em diferenças / event-study mensal) em Python, mas **gravar coeficientes, intervalos e séries em tabelas e views do PostgreSQL**, que o Power BI lê. Os testes de robustez da Fase 3 entram todos.
-- **Antes da Fase 4 – subclasse 8630505:** aparece de forma consistente no CAGED (134 células, jun/2022 a set/2026) e na RAIS (78 vínculos em 2023). A API do IBGE lista a classe 86305 com as subclasses 01, 02, 03, 04, 06, 07 e 99. O buraco no 05 indica um **código extinto**, o mesmo caso das 24 subclasses antigas já tratadas. Plano:
-  1. Procurar a descrição na CONCLA.
-  2. Incluir 8630505 na `dim_cnae` com `vigente = false`, a hierarquia da classe 86305 (seção Q) e a descrição da CONCLA, ou "Subclasse extinta (descrição não localizada)" se ela não for encontrada.
-  3. Mover as linhas dele de `qualidade_emprego_sem_subclasse` e `qualidade_estoque_rais_sem_subclasse` para as tabelas fato.
-  4. Confirmar que a validação do CAGED continua em 57/57.
+- **Fase 4:** páginas do relatório (contexto, choque, setores, atingidos × sem exposição direta, CLT × estatutários, metodologia), com views no esquema `relatorio`.
