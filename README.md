@@ -277,7 +277,7 @@ O Power BI conecta com o usuário `powerbi_leitor`. Ele só tem leitura no esque
 
 ## Fase 5 (planejada): fontes candidatas sobre apoio a empresas e dano
 
-O Apoio Financeiro (MP 1.230/2024) não tem dados públicos por município; o pedido via Lei de Acesso à Informação (`docs/pedido_lai_apoio_financeiro.md`) segue como único caminho para o dado exato. Para testar o **apoio a empresas** como mecanismo alternativo da recuperação rápida, e ter outra medida de **intensidade do dano**, estas são as fontes possíveis.
+O Apoio Financeiro (MP 1.230/2024) não tem dados públicos por município; o pedido via Lei de Acesso à Informação segue como único caminho para o dado exato. Ele foi **enviado ao MTE em 30/11/2026 pelo Informa.BR** (https://informabr.cgu.gov.br), com o **protocolo 19955.056812/2026-04** e **prazo de resposta até 21/12/2026**. O texto enviado está em `docs/pedido_lai_apoio_financeiro.md`. Para testar o **apoio a empresas** como mecanismo alternativo da recuperação rápida, e ter outra medida de **intensidade do dano**, estas são as fontes possíveis.
 
 O levantamento foi feito em 30/11/2026, **sem carregar nada**: só catálogos, cabeçalhos e pequenos trechos lidos por requisições de intervalo (HTTP `Range`).
 
@@ -341,4 +341,4 @@ O **dicionário de dados** do relatório está no próprio banco: `SELECT * FROM
 - **Fase 5 – empresas:** aberturas e baixas de empresas a partir dos dados abertos do CNPJ, com a tabela de conversão dos códigos de município da Receita Federal para o IBGE.
 - **Fase 6 – desempenho:** índices secundários e `EXPLAIN ANALYZE` antes e depois.
 - **Fase 7 – Power BI:** montar o relatório a partir das views do esquema `relatorio`, usando `relatorio.vw_dicionario` como referência.
-- **Opcional – Apoio Financeiro por município:** pedido via Lei de Acesso à Informação ao MTE (texto em `docs/pedido_lai_apoio_financeiro.md`). Com esses dados, a hipótese da recuperação poderia ser testada.
+- **Apoio Financeiro por município:** pedido via Lei de Acesso à Informação ao MTE, enviado em 30/11/2026 pelo Informa.BR (protocolo 19955.056812/2026-04, prazo até 21/12/2026; texto em `docs/pedido_lai_apoio_financeiro.md`). Se a resposta trouxer os dados, a hipótese da recuperação poderá ser testada.
