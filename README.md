@@ -16,7 +16,7 @@
 
    *Pista:* sem Porto Alegre, alojamento e alimentação volta para perto do nível anterior a partir de dez/2024. A demora parece concentrada na capital.
 4. **Incerteza.** Os dados não permitem descartar perdas relativas de até **2,8 pontos (≈ 27 mil empregos)** em mai–dez/2024. É o limite do intervalo de confiança, não a estimativa.
-5. **Hipótese, não testada.** O Apoio Financeiro federal (MP 1.230/2024) pagou cerca de 100 mil trabalhadores em julho e agosto de 2024 e exigia a manutenção dos vínculos. Ele é compatível com a recuperação rápida, mas não há dados por município para testá-lo.
+5. **Hipótese, não testada.** O Apoio Financeiro federal (MP 1.230/2024) pagou cerca de 100 mil trabalhadores em julho e agosto de 2024. Ele exigia a manutenção dos vínculos por pelo menos quatro meses (dois de benefício e dois seguintes), segundo o TCU. Ele é compatível com a recuperação rápida, mas não há dados por município para testá-lo.
 
 Os pontos são de um índice de emprego CLT (abr/2024 = 100), em relação aos municípios sem exposição direta. Detalhes, método e robustez estão na seção da Fase 4.
 
@@ -224,7 +224,7 @@ O efeito é medido em pontos do índice de emprego CLT (abr/2024 = 100), sempre 
 
 **Grupo de exposição baixa: só descritivo.** Ele falha no teste de pré-tendências **inclusive no placebo** de maio/2023 (p = 0,041). A queda que aparece em 2025–2026 continua uma tendência anterior à enchente.
 
-**Hipótese para a recuperação rápida.** Uma explicação compatível com o momento da recuperação é o **Apoio Financeiro** federal (MP 1.230/2024). Ele pagou duas parcelas de R$ 1.412, em julho e agosto de 2024, a trabalhadores de estabelecimentos na mancha de inundação. Exigia adesão do empregador e a manutenção dos vínculos, e cerca de 100 mil trabalhadores receberam. **Não há dados por município para testar essa hipótese**, então ela não entra no modelo.
+**Hipótese para a recuperação rápida.** Uma explicação compatível com o momento da recuperação é o **Apoio Financeiro** federal (MP 1.230/2024). Ele pagou duas parcelas de R$ 1.412, em julho e agosto de 2024, a trabalhadores de estabelecimentos na mancha de inundação. Exigia adesão do empregador e a manutenção dos vínculos por pelo menos quatro meses (dois de benefício e dois seguintes), segundo o TCU. Cerca de 100 mil trabalhadores receberam. **Não há dados por município para testar essa hipótese**, então ela não entra no modelo.
 
 ### Setores (página 3)
 
