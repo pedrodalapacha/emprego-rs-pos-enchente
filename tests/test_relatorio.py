@@ -125,6 +125,34 @@ def test_pagina3_minimo_fica_dentro_do_episodio(conn):
     assert fora == 0
 
 
+def _objetos_do_relatorio(conn) -> list[str]:
+    return [r[0] for r in conn.execute(
+        "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace"
+        " WHERE n.nspname = 'relatorio' AND c.relkind IN ('r', 'v', 'm') ORDER BY 1")]
+
+
+def test_papel_de_leitura_alcanca_todos_os_objetos_do_relatorio(conn):
+    # Guarda contra uma view nova sem GRANT: o Power BI pararia sem ninguém perceber.
+    sem_acesso = [
+        o for o in _objetos_do_relatorio(conn)
+        if not conn.execute("SELECT has_table_privilege('relatorio_leitura', %s, 'SELECT')",
+                            (f"relatorio.{o}",)).fetchone()[0]
+    ]
+    assert sem_acesso == []
+
+
+def test_todo_objeto_do_relatorio_tem_descricao(conn):
+    sem_comment = conn.execute(
+        "SELECT DISTINCT objeto FROM relatorio.vw_dicionario WHERE descricao_objeto IS NULL"
+    ).fetchall()
+    assert sem_comment == []
+
+
+def test_dicionario_lista_todos_os_objetos(conn):
+    no_dicionario = {r[0] for r in conn.execute("SELECT DISTINCT objeto FROM relatorio.vw_dicionario")}
+    assert no_dicionario == set(_objetos_do_relatorio(conn))
+
+
 def test_saldo_da_mv_bate_com_o_caged_por_mes(conn):
     # A mv só deixa de fora o "Ignorado (RS)" (0 células) e a subclasse 9999999 (sem seção).
     diferentes = conn.execute(

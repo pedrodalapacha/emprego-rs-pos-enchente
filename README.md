@@ -1,6 +1,24 @@
 # Emprego no RS depois da enchente de 2024
 
-> Projeto de portfólio em Python + SQL (PostgreSQL). **Em construção:** Fase 4 de 7.
+> Projeto de portfólio em Python + SQL (PostgreSQL). **Fases 0 a 4 concluídas**; próxima: Fase 5 (empresas, CNPJ).
+
+## Principais achados
+
+1. **Choque estadual.** Em maio e junho de 2024, o RS fechou **30.573** empregos formais a mais do que abriu (saldo oficial do CAGED).
+2. **Perda adicional nos municípios mais expostos, só no choque.**
+   - Onde 10% ou mais dos empregos estavam na área inundada, o emprego CLT caiu **0,6 a 0,8 ponto a mais** do que nos municípios sem exposição direta, em maio e junho de 2024.
+   - A diferença sumiu até outubro de 2024.
+   - Na média de mai–dez/2024, a estimativa é de **−0,4 ponto**, sem significância estatística.
+3. **Setores (comparação descritiva, não causal).** Nesses municípios, quem mais caiu foi:
+   - **alojamento e alimentação:** −6,9 pontos, ainda sem recuperação em set/2026;
+   - **indústria:** −3,2 pontos, 9 meses para se recuperar;
+   - **comércio:** −2,4 pontos, 9 meses.
+
+   *Pista:* sem Porto Alegre, alojamento e alimentação volta para perto do nível anterior a partir de dez/2024. A demora parece concentrada na capital.
+4. **Incerteza.** Os dados não permitem descartar perdas relativas de até **2,8 pontos (≈ 27 mil empregos)** em mai–dez/2024. É o limite do intervalo de confiança, não a estimativa.
+5. **Hipótese, não testada.** O Apoio Financeiro federal (MP 1.230/2024) pagou cerca de 100 mil trabalhadores em julho e agosto de 2024 e exigia a manutenção dos vínculos. Ele é compatível com a recuperação rápida, mas não há dados por município para testá-lo.
+
+Os pontos são de um índice de emprego CLT (abr/2024 = 100), em relação aos municípios sem exposição direta. Detalhes, método e robustez estão na seção da Fase 4.
 
 ## Pergunta
 
@@ -10,20 +28,20 @@ Qual foi o impacto da enchente de maio de 2024 no emprego formal do Rio Grande d
 
 ## Fases do projeto
 
-| Fase | Entrega |
-|---|---|
-| 0 | Estrutura do repositório e banco PostgreSQL 18 (Docker) |
-| 1 | RAIS do portal RS (estoque 2022–2023, hoje só referência) |
-| 2 | Novo CAGED mensal (validado contra o número oficial) e RAIS Vínculos do PDET 2023–2025 |
-| 3 | Exposição de cada município à enchente (% dos empregos na mancha de inundação, Ipea) + nomes e sedes do IBGE |
-| 4 | **Views analíticas no PostgreSQL, pensadas para alimentar o relatório:** índice de emprego, setores, atingidos × não atingidos, CLT × estatutários |
-| 5 | Aberturas e baixas de empresas (dados abertos do CNPJ) |
-| 6 | Desempenho do banco (índices, `EXPLAIN ANALYZE`) |
-| 7 | **Relatório em Power BI** + README final |
+| Fase | Entrega | Situação |
+|---|---|---|
+| 0 | Estrutura do repositório e banco PostgreSQL 18 (Docker) | concluída |
+| 1 | RAIS do portal RS (estoque 2022–2023, hoje só referência) | concluída |
+| 2 | Novo CAGED mensal (validado contra o número oficial) e RAIS Vínculos do PDET 2023–2025 | concluída |
+| 3 | Exposição de cada município à enchente (% dos empregos na mancha de inundação, Ipea) + nomes e sedes do IBGE | concluída |
+| 4 | **Views analíticas no PostgreSQL, pensadas para alimentar o relatório:** índice de emprego, setores, atingidos × não atingidos, CLT × estatutários; estimação em Python com resultados no banco | concluída |
+| 5 | Aberturas e baixas de empresas (dados abertos do CNPJ) | a fazer |
+| 6 | Desempenho do banco (índices, `EXPLAIN ANALYZE`) | a fazer |
+| 7 | **Relatório em Power BI** + README final | a fazer |
 
 **Mudança de plano (30/11/2026):** a Fase 7 passou a ser um relatório em **Power BI**, no lugar do Streamlit. O Power BI lê diretamente as views analíticas do PostgreSQL. Por isso, **os cálculos ficam no SQL (Fase 4), não em DAX**: índices, taxas e comparações chegam prontos ao relatório, que só cuida da visualização. Assim, a mesma regra vale para quem consultar o banco por qualquer outra ferramenta, e cada número do relatório pode ser conferido com uma consulta SQL.
 
-## Fontes de dados (planejadas)
+## Fontes de dados
 
 | Fonte | Uso | Fase |
 |---|---|---|
@@ -54,7 +72,7 @@ uv run python scripts/carregar_caged.py      # Fase 2: baixa (~2,9 GB, ~20 min) 
 uv run python scripts/validar_caged.py       # Fase 2: compara com a série oficial do MTE
 uv run python scripts/carregar_rais_pdet.py  # Fase 2: baixa (~2 GB) e carrega a RAIS Vínculos 2023-2025
 uv run python scripts/carregar_atingidos.py  # Fase 3: exposição à enchente, nomes e sedes do IBGE (~15 MB)
-uv run python scripts/estimar_efeitos.py     # Fase 4: estimação das páginas 3 e 4 (~6 min, bootstraps com 999 repetições)
+uv run python scripts/atualizar_relatorio.py # Fase 4: validação + estimação, na ordem (~6 min); rode depois de recarregar dados
 uv run python scripts/criar_usuario_leitura.py  # Fase 4: usuário só de leitura do Power BI (senha no .env)
 uv run pytest                                # roda os testes
 ```
@@ -260,13 +278,16 @@ O Power BI conecta com o usuário `powerbi_leitor`. Ele só tem leitura no esque
 ## Estrutura
 
 ```
-sql/            schema e consultas versionadas (001_, 002_, ...)
-src/emprego_rs/ código Python reutilizável (configuração, conexão, cargas)
-scripts/        comandos executáveis
-tests/          testes (pytest)
+sql/            migrações versionadas (001_ a 013_); 008 em diante criam o esquema "relatorio"
+src/emprego_rs/ código Python reutilizável (configuração, conexão, cargas, estimação)
+scripts/        comandos executáveis (cargas, validação, estimação, atualizar_relatorio.py)
+tests/          testes (pytest), incluindo a estimação em painel sintético com efeito conhecido
+docs/           documentos de apoio (ex.: pedido via Lei de Acesso à Informação)
 notebooks/      análise
 data/           dados baixados (fora do Git)
 ```
+
+O **dicionário de dados** do relatório está no próprio banco: `SELECT * FROM relatorio.vw_dicionario`. Ele lista cada view e tabela, as colunas, os tipos e as descrições.
 
 ## Limitações conhecidas
 
@@ -287,4 +308,7 @@ data/           dados baixados (fora do Git)
 
 ## Próximos passos
 
-- **Fase 4 – página 3 (setores):** revisar a tabela de queda máxima e meses até recuperar por seção (grupos alto e sem exposição direta).
+- **Fase 5 – empresas:** aberturas e baixas de empresas a partir dos dados abertos do CNPJ, com a tabela de conversão dos códigos de município da Receita Federal para o IBGE.
+- **Fase 6 – desempenho:** índices secundários e `EXPLAIN ANALYZE` antes e depois.
+- **Fase 7 – Power BI:** montar o relatório a partir das views do esquema `relatorio`, usando `relatorio.vw_dicionario` como referência.
+- **Opcional – Apoio Financeiro por município:** pedido via Lei de Acesso à Informação ao MTE (texto em `docs/pedido_lai_apoio_financeiro.md`). Com esses dados, a hipótese da recuperação poderia ser testada.
