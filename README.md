@@ -208,6 +208,30 @@ O efeito é medido em pontos do índice de emprego CLT (abr/2024 = 100), sempre 
 
 **Hipótese para a recuperação rápida.** Uma explicação compatível com o momento da recuperação é o **Apoio Financeiro** federal (MP 1.230/2024). Ele pagou duas parcelas de R$ 1.412, em julho e agosto de 2024, a trabalhadores de estabelecimentos na mancha de inundação. Exigia adesão do empregador e a manutenção dos vínculos, e cerca de 100 mil trabalhadores receberam. **Não há dados por município para testar essa hipótese**, então ela não entra no modelo.
 
+### Setores (página 3)
+
+Cada seção é comparada com a **própria sazonalidade**, estimada antes da enchente com o crescimento médio removido. O gap é o índice observado menos o índice esperado só pela sazonalidade.
+
+**Regra do episódio de queda:**
+- o episódio começa no **primeiro mês com gap negativo entre mai/2024 e dez/2024**; sem gap negativo nessa janela, a seção fica como **"sem queda no choque"**, mesmo que caia depois;
+- a **queda máxima** e o mês do mínimo são medidos **só dentro do episódio**, do início até a recuperação, ou até set/2026 se não houver recuperação;
+- a **recuperação** é o primeiro mês com gap ≥ 0 por 3 meses seguidos, contado a partir de abr/2024 (mai/2024 = 1).
+
+**Grupo alto × sem exposição direta** (`vw_setor_alto_vs_controle`). É uma **comparação descritiva, não causal**: a diferença entre os grupos não isola o efeito da enchente. Isso fica para a página 4. Os destaques:
+
+| Seção | Grupo alto | Sem exposição direta |
+|---|---|---|
+| Alojamento e alimentação | −6,9 pontos, sem recuperação até set/2026 | −4,1 pontos, 13 meses |
+| Indústria de transformação | −3,2 pontos, 9 meses | −0,6, 6 meses |
+| Comércio | −2,4, 9 meses | −0,5, 5 meses |
+| Transporte e armazenagem | −1,6, 10 meses | −0,1, 2 meses |
+
+As seções com estoque abaixo de 1.000 em abr/2024 (B, U, T) vêm marcadas como amostra pequena.
+
+**Pistas, não conclusões:**
+- **Alojamento e alimentação sem Porto Alegre.** Sem a capital, o grupo alto cai −4,9 pontos (jun/2024) e volta para perto de zero a partir de dez/2024: gap de −0,1 a −1,0 até set/2026. Pela regra estrita (gap ≥ 0 por 3 meses) ainda conta como "não recuperado". Porto Alegre sozinha chega a −9,6 pontos (dez/2024) e continua em −5,1 em set/2026. A falta de recuperação do setor parece concentrada na capital.
+- **Construção.** A recuperação rápida (3 meses) coincide com a alta dos CLT por prazo determinado na RAIS 2024: +18,9% no grupo alto (4.959 → 5.895), com destaque para obras de infraestrutura (+44%, 751 → 1.082). Esses contratos recuam em 2025 (606). Mas o controle também teve alta dos determinados (+15,6%). Os dados não separam a reconstrução de um movimento geral do setor.
+
 ### Método
 
 - **Estoque CLT mensal por município e seção.** Âncora na RAIS tipo CLT de 31/12/2023, somada ao saldo acumulado do CAGED (`mv_estoque_clt_mensal`). A conferência com a RAIS de 2024 e 2025, que não entram na conta, dá +0,31% e +0,18% no RS.
@@ -226,7 +250,7 @@ O efeito é medido em pontos do índice de emprego CLT (abr/2024 = 100), sempre 
 |---|---|
 | 1. Contexto | `vw_contexto_mensal`, `vw_perfil_setorial_2023`, `vw_mapa_municipios` |
 | 2. O choque | `vw_saldo_mensal_rs` (mai e jun/2024 em destaque), `vw_saldo_mensal_grupo` |
-| 3. Setores | `res_setor_mensal`, `res_setor_recuperacao` |
+| 3. Setores | `vw_setor_alto_vs_controle`, `vw_setor_gap_alto_vs_controle` (descritivas, não causais), `res_setor_mensal`, `res_setor_recuperacao` |
 | 4. Atingidos × sem exposição direta | **`vw_estudo_evento_principal`** (gráfico principal: estudo de evento mensal, A e B), `vw_did_principal_vs_ajustado`, `res_did`, `res_especificacoes` |
 | 5. CLT × estatutários | `vw_rais_tipo_vinculo`, `vw_rais_did_anual` |
 | 6. Metodologia e qualidade | `vw_conclusoes`, `vw_resumo_qualidade`, `vw_pretendencias_resumo`, `res_placebo`, `res_placebo_evento`, `tb_validacao_caged`, `vw_conferencia_estoque`, `tb_fontes` |
@@ -257,6 +281,7 @@ data/           dados baixados (fora do Git)
 - **"Sem exposição direta" não quer dizer "não afetado".** Esse grupo inclui municípios com decreto que sofreram efeitos indiretos (estradas, cadeias de fornecimento), o que puxa a estimativa do efeito para zero. Por isso há o teste com controle só dos 79 sem decreto. Mesmo nesses 79, 20 têm alguma população dentro da mancha, no máximo 1,3%.
 - **Enchente anterior no período de comparação:** 20 municípios estavam em calamidade em set/2023 (10 deles no grupo alto), dentro do período pré-enchente. Isso afeta o teste de tendências paralelas e é tratado como teste de robustez. No placebo de mai/2023, o resultado do grupo alto não muda sem esses municípios.
 - **Poucos municípios tratados e um peso dominante.** Porto Alegre responde por cerca de 60% do emprego do grupo alto. Os intervalos são largos, e por isso o relatório apresenta o pior caso como incerteza, não como estimativa.
+- **Estatutários e o ciclo eleitoral (página 5).** No grupo sem exposição direta, os estatutários caem 3,1% em 2024 e sobem 5,6% em 2025, com as eleições municipais de out/2024 e os novos mandatos em 2025. A diferença em diferenças anual dos estatutários (3 pontos no tempo) é frágil e só descritiva.
 - **O CAGED mede o vínculo formal, não o trabalho efetivo.** Programas que mantêm o vínculo, como o Apoio Financeiro, podem segurar o estoque CLT mesmo com a atividade parada. Sem dados por município, isso não pôde ser separado do efeito da enchente.
 - *(lista atualizada a cada fase)*
 

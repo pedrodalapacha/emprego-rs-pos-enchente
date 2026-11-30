@@ -638,30 +638,38 @@ def gap_sazonal(serie: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def recuperacao(gap: pl.DataFrame) -> dict:
-    """Resumo da queda e da recuperação a partir da série de gap (de abr/2024 em diante).
+FIM_JANELA_CHOQUE = date(2024, 12, 1)   # o episódio de queda precisa começar até aqui
 
-    - início da queda: primeiro mês a partir de mai/2024 com gap < 0;
-    - recuperação: primeiro mês depois do início da queda com gap >= 0 por 3 meses
-      seguidos; meses_ate_recuperar conta de abr/2024 (mai/2024 = 1);
-    - sem_queda: o gap nunca ficou negativo.
+
+def recuperacao(gap: pl.DataFrame) -> dict:
+    """Resumo do EPISÓDIO de queda do choque, a partir da série de gap (de abr/2024 em diante).
+
+    Regra (aprovada em 30/11/2026):
+    - o episódio começa no primeiro mês com gap < 0 entre mai/2024 e dez/2024;
+      sem gap negativo nessa janela, a seção fica "sem queda no choque"
+      (sem_queda = True), mesmo que caia depois;
+    - recuperação: primeiro mês depois do início com gap >= 0 por 3 meses seguidos;
+      meses_ate_recuperar conta de abr/2024 (mai/2024 = 1);
+    - queda máxima e mês do mínimo: só DENTRO do episódio (do início até a
+      recuperação, ou até o fim da série se não recuperou). Uma queda posterior,
+      sem relação com a enchente, não entra.
     """
     pos = gap.filter(pl.col("competencia") > REFERENCIA).sort("competencia")
     if pos["gap_sazonal"].null_count():
         return {"sem_queda": None, "queda_max_pts": None, "mes_do_minimo": None, "mes_inicio_queda": None,
                 "meses_ate_recuperar": None, "recuperado": None}
     valores, meses = pos["gap_sazonal"].to_list(), pos["competencia"].to_list()
-    negativos = [i for i, v in enumerate(valores) if v < 0]
-    if not negativos:
+    inicio = next((i for i, (m, v) in enumerate(zip(meses, valores)) if m <= FIM_JANELA_CHOQUE and v < 0), None)
+    if inicio is None:
         return {"sem_queda": True, "queda_max_pts": 0.0, "mes_do_minimo": None, "mes_inicio_queda": None,
                 "meses_ate_recuperar": 0, "recuperado": True}
-    i_min = int(np.argmin(valores))
-    inicio = negativos[0]
     recuperou = next(
         (i for i in range(inicio + 1, len(valores) - MESES_PARA_RECUPERAR + 1)
          if all(v >= 0 for v in valores[i:i + MESES_PARA_RECUPERAR])),
         None,
     )
+    fim_episodio = recuperou if recuperou is not None else len(valores)
+    i_min = inicio + int(np.argmin(valores[inicio:fim_episodio]))
     return {
         "sem_queda": False, "queda_max_pts": float(valores[i_min]), "mes_do_minimo": meses[i_min],
         "mes_inicio_queda": meses[inicio],

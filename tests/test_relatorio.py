@@ -103,6 +103,28 @@ def test_pagina6_validacao_57_de_57(conn):
     assert valor[0] == "57 de 57"
 
 
+def test_pagina3_comparacao_e_rotulada_como_descritiva(conn):
+    linhas = conn.execute(
+        "SELECT rotulo, diferenca_queda_pts, queda_max_alto, queda_max_controle"
+        " FROM relatorio.vw_setor_alto_vs_controle WHERE especificacao = 'principal'"
+    ).fetchall()
+    if not linhas:
+        pytest.skip("res_* vazias: rode scripts/estimar_efeitos.py")
+    assert len(linhas) == 21
+    assert all("não causal" in r[0] for r in linhas)
+    assert all(r[1] is None or abs(r[1] - (r[2] - r[3])) < 1e-9 for r in linhas)
+
+
+def test_pagina3_minimo_fica_dentro_do_episodio(conn):
+    # O mês do mínimo nunca vem depois da recuperação (regra do episódio).
+    fora = conn.execute(
+        """SELECT count(*) FROM relatorio.res_setor_recuperacao
+           WHERE recuperado AND NOT sem_queda
+             AND mes_do_minimo >= (DATE '2024-04-01' + make_interval(months => meses_ate_recuperar))"""
+    ).fetchone()[0]
+    assert fora == 0
+
+
 def test_saldo_da_mv_bate_com_o_caged_por_mes(conn):
     # A mv só deixa de fora o "Ignorado (RS)" (0 células) e a subclasse 9999999 (sem seção).
     diferentes = conn.execute(

@@ -308,6 +308,31 @@ def test_gap_mede_o_choque_e_o_mes_da_recuperacao():
     assert r["queda_max_pts"] < -4
 
 
+def _gap_de(valores_pos_abr24: list[float]) -> pl.DataFrame:
+    """Série de gap pronta: abr/2024 = 0 e depois os valores dados, mês a mês."""
+    meses = [m for m in MESES if m >= REFERENCIA][: len(valores_pos_abr24) + 1]
+    return pl.DataFrame({"competencia": meses, "gap_sazonal": [0.0] + valores_pos_abr24})
+
+
+def test_queda_maxima_so_dentro_do_episodio():
+    # Cai em mai/24 (-2), recupera em ago/24 por 3 meses; depois uma queda maior em 2025 (-5) não conta.
+    g = _gap_de([-2.0, -1.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -5.0, -5.0])
+    r = recuperacao(g)
+    assert (r["queda_max_pts"], r["mes_do_minimo"], r["meses_ate_recuperar"]) == (-2.0, date(2024, 5, 1), 3)
+
+
+def test_queda_que_so_comeca_depois_de_dez2024_e_sem_queda_no_choque():
+    g = _gap_de([0.2] * 8 + [-4.0, -4.0, -4.0])          # primeiro gap negativo em jan/2025
+    r = recuperacao(g)
+    assert r["sem_queda"] is True and r["queda_max_pts"] == 0.0
+
+
+def test_episodio_pode_comecar_ate_dez2024():
+    g = _gap_de([0.1] * 7 + [-1.5, 0.3, 0.3, 0.3])       # gap negativo em dez/2024
+    r = recuperacao(g)
+    assert (r["mes_inicio_queda"], r["queda_max_pts"], r["meses_ate_recuperar"]) == (date(2024, 12, 1), -1.5, 9)
+
+
 def test_secao_que_nunca_recupera():
     gap = gap_sazonal(serie_secao(choque_ate=date(2026, 9, 1)))
     r = recuperacao(gap)
