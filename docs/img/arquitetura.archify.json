@@ -1,0 +1,352 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Emprego no RS depois da enchente: dados, banco e relatório",
+  "locale": "pt-BR",
+  "output": "docs/img/arquitetura.html",
+  "quality_profile": "showcase",
+  "translations": {
+   "legend.title": "Legenda"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "Relatório"
+    },
+    "backend": {
+     "label": "Código Python"
+    },
+    "database": {
+     "label": "Banco PostgreSQL"
+    },
+    "security": {
+     "label": "Acesso só de leitura"
+    },
+    "external": {
+     "label": "Fonte de dados pública"
+    }
+   }
+  }
+ },
+ "layout": {
+  "mode": "grid",
+  "cols": 3,
+  "cellW": 230,
+  "cellH": 64,
+  "gapX": 150,
+  "gapY": 80
+ },
+ "components": [
+  {
+   "id": "mte",
+   "type": "external",
+   "label": "MTE · PDET (FTP)",
+   "sublabel": "Novo CAGED e RAIS Vínculos (.7z)",
+   "row": 0,
+   "col": 0,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "ibge_ipea",
+   "type": "external",
+   "label": "IBGE · Ipea · Gov. RS",
+   "sublabel": "CNAE, municípios, mancha, decretos",
+   "row": 0,
+   "col": 1,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "oficial",
+   "type": "external",
+   "label": "Série oficial do MTE",
+   "sublabel": "Tabela 7.1 do CAGED",
+   "row": 0,
+   "col": 2,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "download",
+   "type": "backend",
+   "label": "download.py",
+   "sublabel": "FTP/HTTP com retomada · py7zr",
+   "brand": "python",
+   "row": 1,
+   "col": 0,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "cargas",
+   "type": "backend",
+   "label": "carregar_*.py",
+   "sublabel": "polars · fastexcel · pypdf · psycopg",
+   "brand": "python",
+   "row": 2,
+   "col": 0,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "public",
+   "type": "database",
+   "label": "Esquema public",
+   "sublabel": "fatos CAGED e RAIS + dimensões",
+   "brand": "postgresql",
+   "row": 3,
+   "col": 0,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "relatorio",
+   "type": "database",
+   "label": "Esquema relatorio",
+   "sublabel": "views vw_*, estoque mensal, res_*",
+   "brand": "postgresql",
+   "row": 3,
+   "col": 1,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "estrela",
+   "type": "database",
+   "label": "Modelo em estrela",
+   "sublabel": "d_ · f_ · t_ (migração 014)",
+   "brand": "postgresql",
+   "row": 3,
+   "col": 2,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "atualizar",
+   "type": "backend",
+   "label": "atualizar_relatorio.py",
+   "sublabel": "um comando: valida e estima",
+   "brand": "python",
+   "row": 1,
+   "col": 1,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "validar",
+   "type": "backend",
+   "label": "validar_caged.py",
+   "sublabel": "57 de 57 meses iguais ao oficial",
+   "brand": "python",
+   "row": 1,
+   "col": 2,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "estimar",
+   "type": "backend",
+   "label": "estimar_efeitos.py",
+   "sublabel": "numpy · scipy: DiD, bootstrap, placebo",
+   "brand": "python",
+   "row": 2,
+   "col": 1,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "leitor",
+   "type": "security",
+   "label": "powerbi_leitor",
+   "sublabel": "usuário só de leitura do PostgreSQL",
+   "row": 4,
+   "col": 2,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "powerbi",
+   "type": "frontend",
+   "label": "Power BI Desktop",
+   "sublabel": "PBIP/TMDL · Import · 8 páginas",
+   "row": 4,
+   "col": 1,
+   "size": [
+    230,
+    64
+   ]
+  },
+  {
+   "id": "testes",
+   "type": "backend",
+   "label": "pytest",
+   "sublabel": "214 testes: código e banco",
+   "brand": "python",
+   "row": 4,
+   "col": 0,
+   "size": [
+    230,
+    64
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Docker · PostgreSQL 18 (só 127.0.0.1)",
+   "wraps": [
+    "public",
+    "relatorio",
+    "estrela"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "mte-download",
+   "from": "mte",
+   "to": "download",
+   "label": "FTP .7z"
+  },
+  {
+   "id": "ibge-download",
+   "from": "ibge_ipea",
+   "to": "download",
+   "label": "HTTP, PDF"
+  },
+  {
+   "id": "download-cargas",
+   "from": "download",
+   "to": "cargas",
+   "label": "arquivos em data/"
+  },
+  {
+   "id": "cargas-public",
+   "from": "cargas",
+   "to": "public",
+   "label": "grava fatos",
+   "variant": "emphasis"
+  },
+  {
+   "id": "public-relatorio",
+   "from": "public",
+   "to": "relatorio",
+   "label": "views SQL",
+   "variant": "emphasis"
+  },
+  {
+   "id": "atualizar-validar",
+   "from": "atualizar",
+   "to": "validar",
+   "label": "1º",
+   "variant": "dashed"
+  },
+  {
+   "id": "atualizar-estimar",
+   "from": "atualizar",
+   "to": "estimar",
+   "label": "2º",
+   "variant": "dashed"
+  },
+  {
+   "id": "oficial-validar",
+   "from": "oficial",
+   "to": "validar",
+   "label": "planilha"
+  },
+  {
+   "id": "validar-relatorio",
+   "from": "validar",
+   "to": "relatorio",
+   "label": "tb_validacao_caged"
+  },
+  {
+   "id": "estimar-relatorio",
+   "from": "estimar",
+   "to": "relatorio",
+   "label": "grava res_*"
+  },
+  {
+   "id": "relatorio-estrela",
+   "from": "relatorio",
+   "to": "estrela",
+   "label": "camada 014",
+   "variant": "emphasis"
+  },
+  {
+   "id": "estrela-leitor",
+   "from": "estrela",
+   "to": "leitor",
+   "label": "SELECT",
+   "variant": "security"
+  },
+  {
+   "id": "leitor-powerbi",
+   "from": "leitor",
+   "to": "powerbi",
+   "label": "Import",
+   "variant": "security"
+  },
+  {
+   "id": "testes-banco",
+   "from": "testes",
+   "to": "public",
+   "label": "testes de integração",
+   "variant": "dashed"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Ferramentas",
+   "items": [
+    "Python 3.12 com uv; polars, numpy, scipy e psycopg 3",
+    "PostgreSQL 18 em Docker, migrações sql/001–015",
+    "Power BI Desktop em formato PBIP (texto no Git)",
+    "pytest; statsmodels só para conferir a regressão"
+   ]
+  },
+  {
+   "dot": "emerald",
+   "title": "Regra do projeto",
+   "items": [
+    "Todo cálculo fica no SQL e no Python; o Power BI só agrega e mostra",
+    "O CAGED carregado bate com a série oficial do MTE mês a mês"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Segurança",
+   "items": [
+    "O banco só aceita conexões do próprio PC",
+    "Senhas só no .env, fora do Git; o Power BI usa um usuário só de leitura"
+   ]
+  }
+ ]
+}
