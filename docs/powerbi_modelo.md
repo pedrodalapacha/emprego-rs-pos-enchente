@@ -1,5 +1,7 @@
 # Modelo do relatório em Power BI
 
+> **Aviso (02/12/2026):** este guia registra o **plano inicial** do modelo e das páginas (6 páginas, com "Contexto" e "CLT × estatutários"). O modelo em estrela, as tabelas e as medidas continuam válidos. As **páginas finais** são 8 (Visão geral, O choque, Exposição, Efeito, Setores, Recuperação, Metodologia e Conclusões) e estão descritas em [`powerbi/design/README.md`](../powerbi/design/README.md).
+
 Guia para montar o relatório da Fase 7 a partir do esquema `relatorio` do PostgreSQL (migração 014).
 
 **Princípio:** todo cálculo de negócio já vem pronto do SQL e do Python: índices, taxas, coeficientes, intervalos, pior caso e textos. No Power BI só entram **agregações simples** (somar, pegar o valor de uma linha) e a visualização.

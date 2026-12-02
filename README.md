@@ -72,7 +72,7 @@ Qual foi o impacto da enchente de maio de 2024 no emprego formal do Rio Grande d
 | 4 | **Views analíticas no PostgreSQL, pensadas para alimentar o relatório:** índice de emprego, setores, atingidos × não atingidos, CLT × estatutários; estimação em Python com resultados no banco | concluída |
 | 5 | Aberturas e baixas de empresas (dados abertos do CNPJ) | a fazer |
 | 6 | Desempenho do banco (índices, `EXPLAIN ANALYZE`) | a fazer |
-| 7 | **Relatório em Power BI** + README final | a fazer |
+| 7 | **Relatório em Power BI** (8 páginas, storytelling) + README final | concluída |
 
 **Mudança de plano (30/11/2026):** a Fase 7 passou a ser um relatório em **Power BI**, no lugar do Streamlit. O Power BI lê diretamente as views analíticas do PostgreSQL. Por isso, **os cálculos ficam no SQL (Fase 4), não em DAX**: índices, taxas e comparações chegam prontos ao relatório, que só cuida da visualização. Assim, a mesma regra vale para quem consultar o banco por qualquer outra ferramenta, e cada número do relatório pode ser conferido com uma consulta SQL.
 
@@ -381,5 +381,9 @@ O **dicionário de dados** do relatório está no próprio banco: `SELECT * FROM
 
 - **Fase 5 – empresas:** aberturas e baixas de empresas a partir dos dados abertos do CNPJ, com a tabela de conversão dos códigos de município da Receita Federal para o IBGE.
 - **Fase 6 – desempenho:** índices secundários e `EXPLAIN ANALYZE` antes e depois.
-- **Fase 7 – Power BI:** concluída (8 páginas no estilo storytelling). Falta publicar os prints das páginas neste README.
+- **Fase 7 – Power BI:** concluída (8 páginas no estilo storytelling; telas na seção "Relatório Power BI"). Possível extra: exportar o relatório em PDF para quem não tem o Power BI Desktop.
 - **Apoio Financeiro por município:** pedido via Lei de Acesso à Informação ao MTE, enviado em 30/11/2026 pelo Informa.BR (protocolo 19955.056812/2026-04, prazo até 21/12/2026; texto em `docs/pedido_lai_apoio_financeiro.md`). Se a resposta trouxer os dados, a hipótese da recuperação poderá ser testada.
+
+## Licença
+
+Código sob licença [MIT](LICENSE). Os dados são públicos e pertencem às fontes citadas (MTE, IBGE, Ipea, Governo do RS).
