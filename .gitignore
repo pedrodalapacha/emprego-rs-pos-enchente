@@ -27,3 +27,9 @@ dist/
 .idea/
 Thumbs.db
 .DS_Store
+
+# --- Backups locais do Power BI (cópias de segurança, não vão para o Git) ---
+_backup_pbip/
+
+# --- Saídas locais do Archify (HTML interativo); a imagem do README fica em docs/img ---
+.archify/

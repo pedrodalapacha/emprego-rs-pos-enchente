@@ -1,0 +1,30 @@
+/// Tela Metodologia: efeito médio mai–dez/2024 nos mais atingidos em 6 versões que passam no teste de tendências anteriores, mais o placebo (enchente falsa em mai/2023).
+table t_robustez
+	lineageTag: 11f3d5e7-1d79-4e5b-bace-b74fa1a7f54e
+
+	column efeito
+		formatString: +0.00;-0.00;0.00
+		lineageTag: a8e7087b-17b3-4a70-8568-9f3da7db2e42
+		isNameInferred
+		sourceColumn: [efeito]
+
+	column tipo
+		lineageTag: 03308f1d-4586-4502-bc10-ca61ec112bf4
+		isNameInferred
+		sourceColumn: [tipo]
+
+	column rotulo
+		lineageTag: 52be4aba-6fd2-4374-b93f-997f12667af3
+		isNameInferred
+		sourceColumn: [rotulo]
+		sortByColumn: ordem
+
+	column ordem
+		lineageTag: 60c382c8-8545-43b2-840c-ab6da25ec114
+		isNameInferred
+		sourceColumn: [ordem]
+
+	partition t_robustez = calculated
+		mode: import
+		source = VAR rotulos = DATATABLE ( "chave", STRING, "rotulo", STRING, "ordem", INTEGER, { { "principal|alto", "Principal", 1 }, { "estoque_ajustado_rais|alto", "Estoque ajustado à RAIS", 2 }, { "corte_5|alto", "Corte de 5% dos empregos", 3 }, { "populacao_mancha|alto", "População na área alagada", 4 }, { "sem_porto_alegre|alto", "Sem Porto Alegre", 5 }, { "sem_enchente_set2023|alto", "Sem a enchente de set/2023", 6 } } ) VAR versoes = SELECTCOLUMNS ( rotulos, "rotulo", [rotulo], "ordem", [ordem], "efeito", LOOKUPVALUE ( f_pretendencias[efeito_mai_dez_2024], f_pretendencias[chave_grupo_estimacao], [chave] ), "tipo", IF ( [ordem] = 1, "principal", "alternativa" ) ) VAR placebo = ROW ( "rotulo", "Enchente falsa em mai/2023", "ordem", 8, "efeito", CALCULATE ( MAX ( f_placebo[coef] ), f_placebo[especificacao] = "principal", d_grupo_estimacao[grupo] = "alto" ), "tipo", "placebo" ) RETURN UNION ( versoes, placebo )
+

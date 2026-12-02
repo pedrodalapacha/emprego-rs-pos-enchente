@@ -9,6 +9,15 @@
         "page": "2.3.1"
       },
       "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "tema_emprego_rs_v2.json",
+      "reportVersionAtImport": {
+        "visual": "2.11.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
     }
   },
   "objects": {
@@ -19,6 +28,19 @@
             "expr": {
               "Literal": {
                 "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
               }
             }
           }
@@ -37,6 +59,62 @@
           "type": "BaseTheme"
         }
       ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "mapa_rs_municipios025035215854381065.topojson",
+          "path": "mapa_rs_municipios025035215854381065.topojson",
+          "type": "ShapeMap"
+        },
+        {
+          "name": "tema_emprego_rs_v2.json",
+          "path": "tema_emprego_rs_v2.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "fundo_00_visao_geral.png",
+          "path": "fundo_00_visao_geral.png",
+          "type": "Image"
+        },
+        {
+          "name": "fundo_01_choque.png",
+          "path": "fundo_01_choque.png",
+          "type": "Image"
+        },
+        {
+          "name": "fundo_02_exposicao.png",
+          "path": "fundo_02_exposicao.png",
+          "type": "Image"
+        },
+        {
+          "name": "fundo_03_efeito.png",
+          "path": "fundo_03_efeito.png",
+          "type": "Image"
+        },
+        {
+          "name": "fundo_04_setores.png",
+          "path": "fundo_04_setores.png",
+          "type": "Image"
+        },
+        {
+          "name": "fundo_05_recuperacao.png",
+          "path": "fundo_05_recuperacao.png",
+          "type": "Image"
+        },
+        {
+          "name": "fundo_06_metodologia.png",
+          "path": "fundo_06_metodologia.png",
+          "type": "Image"
+        },
+        {
+          "name": "fundo_07_conclusoes.png",
+          "path": "fundo_07_conclusoes.png",
+          "type": "Image"
+        }
+      ]
     }
   ],
   "settings": {
@@ -46,6 +124,7 @@
     "allowChangeFilterTypes": true,
     "useEnhancedTooltips": true,
     "useDefaultAggregateDisplayName": true,
+    "queryLimitOption": "None",
     "customMemoryLimit": "1048576",
     "customTimeoutLimit": "225"
   }

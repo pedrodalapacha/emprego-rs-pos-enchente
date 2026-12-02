@@ -112,8 +112,42 @@ table _Medidas
 		displayFolder: 5. CLT x estatutários
 		lineageTag: bfa3f772-31c0-48c4-af17-6d9d6d4b548e
 
+	/// Cor das colunas do saldo mensal: laranja em mai-jun/2024 (destaque), cinza #CFCAC4 nos demais meses (estilo v2). Usada na formatação condicional (Valor do campo).
+	measure 'Cor do saldo' = IF ( SELECTEDVALUE ( f_saldo_rs[destaque] ) = TRUE (), "#F47230", "#CFCAC4" )
+		displayFolder: 2. Choque
+		lineageTag: cba2cc84-d46a-47c6-8079-6027cf4e7b6c
+
+	/// Queda máxima (pontos, sinal positivo) nos 43 mais atingidos, especificação principal. Só para seções com pelo menos 20 mil empregos (abr/2024) e queda de 1 ponto ou mais.
+	measure 'Queda — mais atingidos' = VAR linha = FILTER ( f_setor_recuperacao, f_setor_recuperacao[grupo_exposicao] = "alto" && f_setor_recuperacao[especificacao] = "principal" && f_setor_recuperacao[estoque_abr24] >= 20000 && f_setor_recuperacao[queda_max_pts] <= -1 ) RETURN IF ( NOT ISEMPTY ( linha ), - MINX ( linha, f_setor_recuperacao[queda_max_pts] ) )
+		formatString: 0.0
+		displayFolder: 3. Setores
+		lineageTag: ade960e8-a2ba-40a8-80a2-c63531fbfbac
+
+	/// Queda máxima (pontos, sinal positivo) nos 385 sem exposição direta. Só aparece onde há valor para os mais atingidos.
+	measure 'Queda — sem exposição' = IF ( NOT ISBLANK ( [Queda — mais atingidos] ), VAR v = - CALCULATE ( MIN ( f_setor_recuperacao[queda_max_pts] ), f_setor_recuperacao[grupo_exposicao] = "sem_exposicao_direta", f_setor_recuperacao[especificacao] = "principal" ) RETURN MAX ( v, 0 ) )
+		formatString: 0.0
+		displayFolder: 3. Setores
+		lineageTag: 049398cc-dc99-49c5-b26d-e21c0f5eef86
+
+	/// Texto: meses até voltar ao nível de abr/2024, ou 'não voltou'.
+	measure 'Meses para voltar — mais atingidos' = IF ( NOT ISBLANK ( [Queda — mais atingidos] ), VAR r = CALCULATE ( SELECTEDVALUE ( f_setor_recuperacao[recuperado] ), f_setor_recuperacao[grupo_exposicao] = "alto", f_setor_recuperacao[especificacao] = "principal" ) VAR m = CALCULATE ( SELECTEDVALUE ( f_setor_recuperacao[meses_ate_recuperar] ), f_setor_recuperacao[grupo_exposicao] = "alto", f_setor_recuperacao[especificacao] = "principal" ) RETURN IF ( r, FORMAT ( m, "0" ), "não voltou" ) )
+		displayFolder: 3. Setores
+		lineageTag: 3fb68b7f-21ac-473b-97f0-4075105f8eaa
+
+	/// Laranja para a seção da conclusão (I, alojamento e alimentação), cinza escuro nas demais. Usar em fx na série 'Queda — mais atingidos'.
+	measure 'Cor do setor' = IF ( SELECTEDVALUE ( d_secao[secao] ) = "I", "#F47230", "#8F8A84" )
+		displayFolder: 3. Setores
+		lineageTag: 68d93edf-9dfa-4659-95ae-e1e444ff5214
+
+	/// Coeficiente só em mai e jun/2024, para desenhar os marcadores laranja por cima da linha.
+	measure 'Coeficiente — destaque' = VAR d = SELECTEDVALUE ( f_estudo_evento[competencia] ) RETURN IF ( d IN { DATE ( 2024, 5, 1 ), DATE ( 2024, 6, 1 ) }, [Coeficiente (pontos)] )
+		formatString: 0.00
+		displayFolder: 4. Efeito
+		lineageTag: f7c159b5-adfc-4baf-b824-0d8a11678a7f
+
 	column _oculta
 		isHidden
+		lineageTag: 696bbb6b-b19f-4a2f-9324-a52ad108c195
 		isNameInferred
 		sourceColumn: [_oculta]
 

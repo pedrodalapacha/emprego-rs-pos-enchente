@@ -112,6 +112,22 @@ table d_municipio
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Chave de texto para o visual Mapa de formas (TopoJSON, propriedade cod_ibge).
+	column cod_ibge_mapa = FORMAT ( d_municipio[cod_municipio], "0" )
+		displayFolder: Mapa
+		lineageTag: 91a34038-d59c-49db-9a82-70005e1bf197
+
+	column faixa_exposicao_ordem = VAR p = COALESCE ( d_municipio[pct_vinc_mancha], 0 ) RETURN SWITCH ( TRUE (), p >= 50, 5, p >= 25, 4, p >= 10, 3, p > 0, 2, 1 )
+		isHidden
+		displayFolder: Mapa
+		lineageTag: 1fa7dafb-3a17-46d5-a728-1802ded241fa
+
+	/// Faixa da % de empregos formais na área alagada (Ipea). As três faixas de cima formam o grupo 'mais atingidos'.
+	column faixa_exposicao = SWITCH ( d_municipio[faixa_exposicao_ordem], 5, "50% ou mais", 4, "25–50%", 3, "10–25%", 2, "menos de 10%", "nenhum" )
+		displayFolder: Mapa
+		lineageTag: 452a6714-d53b-4195-9875-0f8c80c0ea5b
+		sortByColumn: faixa_exposicao_ordem
+
 	partition 'relatorio d_municipio' = m
 		mode: import
 		source =

@@ -1,0 +1,190 @@
+{
+  "name": "Emprego RS v2 — storytelling",
+  "dataColors": [
+    "#CFCAC4",
+    "#F47230",
+    "#8F8A84",
+    "#5B7A99",
+    "#E0611F",
+    "#B5430F",
+    "#F9D2B6",
+    "#6E6A65"
+  ],
+  "background": "#FAF8F5",
+  "foreground": "#1E1E1E",
+  "tableAccent": "#F47230",
+  "good": "#5B7A99",
+  "neutral": "#9A958F",
+  "bad": "#D2581A",
+  "maximum": "#B5430F",
+  "center": "#F49A62",
+  "minimum": "#F9D2B6",
+  "textClasses": {
+    "callout": {
+      "fontSize": 40,
+      "fontFace": "Segoe UI",
+      "color": "#D2581A"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI",
+      "color": "#1E1E1E"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI",
+      "color": "#5C5852"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#5C5852"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ],
+        "legend": [
+          {
+            "show": false,
+            "fontSize": 9,
+            "labelColor": {
+              "solid": {
+                "color": "#5C5852"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "showAxisTitle": false,
+            "gridlineShow": false,
+            "labelColor": {
+              "solid": {
+                "color": "#9A958F"
+              }
+            },
+            "fontSize": 9
+          }
+        ],
+        "valueAxis": [
+          {
+            "showAxisTitle": false,
+            "gridlineShow": true,
+            "gridlineColor": {
+              "solid": {
+                "color": "#E8E4DE"
+              }
+            },
+            "gridlineThickness": 1,
+            "labelColor": {
+              "solid": {
+                "color": "#9A958F"
+              }
+            },
+            "fontSize": 9
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#1E1E1E"
+              }
+            },
+            "fontSize": 9
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FAF8F5"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FAF8F5"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "label": [
+          {
+            "show": false
+          }
+        ],
+        "value": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#D2581A"
+              }
+            },
+            "fontSize": 40,
+            "displayUnits": 1
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "categoryLabels": [
+          {
+            "show": false
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#D2581A"
+              }
+            },
+            "fontSize": 40,
+            "labelDisplayUnits": 1,
+            "labelPrecision": 0
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,466 @@
+{
+ "visao_geral": [
+  {
+   "rotulo": "Visão geral",
+   "x": 634,
+   "y": 14,
+   "largura": 76,
+   "altura": 28
+  },
+  {
+   "rotulo": "O choque",
+   "x": 715,
+   "y": 14,
+   "largura": 67,
+   "altura": 28
+  },
+  {
+   "rotulo": "Exposição",
+   "x": 788,
+   "y": 14,
+   "largura": 71,
+   "altura": 28
+  },
+  {
+   "rotulo": "Efeito",
+   "x": 865,
+   "y": 14,
+   "largura": 47,
+   "altura": 28
+  },
+  {
+   "rotulo": "Setores",
+   "x": 918,
+   "y": 14,
+   "largura": 57,
+   "altura": 28
+  },
+  {
+   "rotulo": "Recuperação",
+   "x": 981,
+   "y": 14,
+   "largura": 86,
+   "altura": 28
+  },
+  {
+   "rotulo": "Metodologia",
+   "x": 1073,
+   "y": 14,
+   "largura": 82,
+   "altura": 28
+  },
+  {
+   "rotulo": "Conclusões",
+   "x": 1161,
+   "y": 14,
+   "largura": 79,
+   "altura": 28
+  }
+ ],
+ "choque": [
+  {
+   "rotulo": "Visão geral",
+   "x": 634,
+   "y": 14,
+   "largura": 76,
+   "altura": 28
+  },
+  {
+   "rotulo": "O choque",
+   "x": 715,
+   "y": 14,
+   "largura": 67,
+   "altura": 28
+  },
+  {
+   "rotulo": "Exposição",
+   "x": 788,
+   "y": 14,
+   "largura": 71,
+   "altura": 28
+  },
+  {
+   "rotulo": "Efeito",
+   "x": 865,
+   "y": 14,
+   "largura": 47,
+   "altura": 28
+  },
+  {
+   "rotulo": "Setores",
+   "x": 918,
+   "y": 14,
+   "largura": 57,
+   "altura": 28
+  },
+  {
+   "rotulo": "Recuperação",
+   "x": 981,
+   "y": 14,
+   "largura": 86,
+   "altura": 28
+  },
+  {
+   "rotulo": "Metodologia",
+   "x": 1073,
+   "y": 14,
+   "largura": 82,
+   "altura": 28
+  },
+  {
+   "rotulo": "Conclusões",
+   "x": 1161,
+   "y": 14,
+   "largura": 79,
+   "altura": 28
+  }
+ ],
+ "exposicao": [
+  {
+   "rotulo": "Visão geral",
+   "x": 634,
+   "y": 14,
+   "largura": 76,
+   "altura": 28
+  },
+  {
+   "rotulo": "O choque",
+   "x": 715,
+   "y": 14,
+   "largura": 67,
+   "altura": 28
+  },
+  {
+   "rotulo": "Exposição",
+   "x": 788,
+   "y": 14,
+   "largura": 71,
+   "altura": 28
+  },
+  {
+   "rotulo": "Efeito",
+   "x": 865,
+   "y": 14,
+   "largura": 47,
+   "altura": 28
+  },
+  {
+   "rotulo": "Setores",
+   "x": 918,
+   "y": 14,
+   "largura": 57,
+   "altura": 28
+  },
+  {
+   "rotulo": "Recuperação",
+   "x": 981,
+   "y": 14,
+   "largura": 86,
+   "altura": 28
+  },
+  {
+   "rotulo": "Metodologia",
+   "x": 1073,
+   "y": 14,
+   "largura": 82,
+   "altura": 28
+  },
+  {
+   "rotulo": "Conclusões",
+   "x": 1161,
+   "y": 14,
+   "largura": 79,
+   "altura": 28
+  }
+ ],
+ "efeito": [
+  {
+   "rotulo": "Visão geral",
+   "x": 634,
+   "y": 14,
+   "largura": 76,
+   "altura": 28
+  },
+  {
+   "rotulo": "O choque",
+   "x": 715,
+   "y": 14,
+   "largura": 67,
+   "altura": 28
+  },
+  {
+   "rotulo": "Exposição",
+   "x": 788,
+   "y": 14,
+   "largura": 71,
+   "altura": 28
+  },
+  {
+   "rotulo": "Efeito",
+   "x": 865,
+   "y": 14,
+   "largura": 47,
+   "altura": 28
+  },
+  {
+   "rotulo": "Setores",
+   "x": 918,
+   "y": 14,
+   "largura": 57,
+   "altura": 28
+  },
+  {
+   "rotulo": "Recuperação",
+   "x": 981,
+   "y": 14,
+   "largura": 86,
+   "altura": 28
+  },
+  {
+   "rotulo": "Metodologia",
+   "x": 1073,
+   "y": 14,
+   "largura": 82,
+   "altura": 28
+  },
+  {
+   "rotulo": "Conclusões",
+   "x": 1161,
+   "y": 14,
+   "largura": 79,
+   "altura": 28
+  }
+ ],
+ "setores": [
+  {
+   "rotulo": "Visão geral",
+   "x": 634,
+   "y": 14,
+   "largura": 76,
+   "altura": 28
+  },
+  {
+   "rotulo": "O choque",
+   "x": 715,
+   "y": 14,
+   "largura": 67,
+   "altura": 28
+  },
+  {
+   "rotulo": "Exposição",
+   "x": 788,
+   "y": 14,
+   "largura": 71,
+   "altura": 28
+  },
+  {
+   "rotulo": "Efeito",
+   "x": 865,
+   "y": 14,
+   "largura": 47,
+   "altura": 28
+  },
+  {
+   "rotulo": "Setores",
+   "x": 918,
+   "y": 14,
+   "largura": 57,
+   "altura": 28
+  },
+  {
+   "rotulo": "Recuperação",
+   "x": 981,
+   "y": 14,
+   "largura": 86,
+   "altura": 28
+  },
+  {
+   "rotulo": "Metodologia",
+   "x": 1073,
+   "y": 14,
+   "largura": 82,
+   "altura": 28
+  },
+  {
+   "rotulo": "Conclusões",
+   "x": 1161,
+   "y": 14,
+   "largura": 79,
+   "altura": 28
+  }
+ ],
+ "recuperacao": [
+  {
+   "rotulo": "Visão geral",
+   "x": 634,
+   "y": 14,
+   "largura": 76,
+   "altura": 28
+  },
+  {
+   "rotulo": "O choque",
+   "x": 715,
+   "y": 14,
+   "largura": 67,
+   "altura": 28
+  },
+  {
+   "rotulo": "Exposição",
+   "x": 788,
+   "y": 14,
+   "largura": 71,
+   "altura": 28
+  },
+  {
+   "rotulo": "Efeito",
+   "x": 865,
+   "y": 14,
+   "largura": 47,
+   "altura": 28
+  },
+  {
+   "rotulo": "Setores",
+   "x": 918,
+   "y": 14,
+   "largura": 57,
+   "altura": 28
+  },
+  {
+   "rotulo": "Recuperação",
+   "x": 981,
+   "y": 14,
+   "largura": 86,
+   "altura": 28
+  },
+  {
+   "rotulo": "Metodologia",
+   "x": 1073,
+   "y": 14,
+   "largura": 82,
+   "altura": 28
+  },
+  {
+   "rotulo": "Conclusões",
+   "x": 1161,
+   "y": 14,
+   "largura": 79,
+   "altura": 28
+  }
+ ],
+ "metodologia": [
+  {
+   "rotulo": "Visão geral",
+   "x": 634,
+   "y": 14,
+   "largura": 76,
+   "altura": 28
+  },
+  {
+   "rotulo": "O choque",
+   "x": 715,
+   "y": 14,
+   "largura": 67,
+   "altura": 28
+  },
+  {
+   "rotulo": "Exposição",
+   "x": 788,
+   "y": 14,
+   "largura": 71,
+   "altura": 28
+  },
+  {
+   "rotulo": "Efeito",
+   "x": 865,
+   "y": 14,
+   "largura": 47,
+   "altura": 28
+  },
+  {
+   "rotulo": "Setores",
+   "x": 918,
+   "y": 14,
+   "largura": 57,
+   "altura": 28
+  },
+  {
+   "rotulo": "Recuperação",
+   "x": 981,
+   "y": 14,
+   "largura": 86,
+   "altura": 28
+  },
+  {
+   "rotulo": "Metodologia",
+   "x": 1073,
+   "y": 14,
+   "largura": 82,
+   "altura": 28
+  },
+  {
+   "rotulo": "Conclusões",
+   "x": 1161,
+   "y": 14,
+   "largura": 79,
+   "altura": 28
+  }
+ ],
+ "conclusoes": [
+  {
+   "rotulo": "Visão geral",
+   "x": 634,
+   "y": 14,
+   "largura": 76,
+   "altura": 28
+  },
+  {
+   "rotulo": "O choque",
+   "x": 715,
+   "y": 14,
+   "largura": 67,
+   "altura": 28
+  },
+  {
+   "rotulo": "Exposição",
+   "x": 788,
+   "y": 14,
+   "largura": 71,
+   "altura": 28
+  },
+  {
+   "rotulo": "Efeito",
+   "x": 865,
+   "y": 14,
+   "largura": 47,
+   "altura": 28
+  },
+  {
+   "rotulo": "Setores",
+   "x": 918,
+   "y": 14,
+   "largura": 57,
+   "altura": 28
+  },
+  {
+   "rotulo": "Recuperação",
+   "x": 981,
+   "y": 14,
+   "largura": 86,
+   "altura": 28
+  },
+  {
+   "rotulo": "Metodologia",
+   "x": 1073,
+   "y": 14,
+   "largura": 82,
+   "altura": 28
+  },
+  {
+   "rotulo": "Conclusões",
+   "x": 1161,
+   "y": 14,
+   "largura": 79,
+   "altura": 28
+  }
+ ]
+}

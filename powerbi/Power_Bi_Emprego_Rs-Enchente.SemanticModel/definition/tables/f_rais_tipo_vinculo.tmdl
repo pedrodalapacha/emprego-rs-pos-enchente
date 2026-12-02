@@ -69,6 +69,14 @@ table f_rais_tipo_vinculo
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Ano (texto) para o eixo da página Recuperação.
+	column ano = FORMAT ( f_rais_tipo_vinculo[competencia], "yyyy" )
+		lineageTag: a357edb1-2549-4ce8-a103-397800ebccc0
+
+	/// Nome do grupo para leitura (rótulos de série).
+	column grupo_rotulo = SWITCH ( f_rais_tipo_vinculo[grupo_exposicao], "alto", "Mais atingidos", "sem_exposicao_direta", "Sem exposição direta", "baixo", "Atingidos em menor grau", f_rais_tipo_vinculo[grupo_exposicao] )
+		lineageTag: c325f5f3-e44c-49c8-8f73-79fd4e23c868
+
 	partition 'relatorio f_rais_tipo_vinculo' = m
 		mode: import
 		source =
