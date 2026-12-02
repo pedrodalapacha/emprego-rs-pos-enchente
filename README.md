@@ -1,24 +1,59 @@
 # Emprego no RS depois da enchente de 2024
 
-> Projeto de portfólio em Python + SQL (PostgreSQL). **Fases 0 a 4 concluídas**; próxima: Fase 5 (empresas, CNPJ).
+> Projeto de portfólio em Python + SQL (PostgreSQL) + Power BI. **Fases 0 a 4 e o relatório Power BI concluídos**; próxima: Fase 5 (empresas, CNPJ).
 
-## Principais achados
+## Conclusões
 
-1. **Choque estadual.** Em maio e junho de 2024, o RS fechou **30.573** empregos formais a mais do que abriu (saldo oficial do CAGED).
-2. **Perda adicional nos municípios mais expostos, só no choque.**
-   - Onde 10% ou mais dos empregos estavam na área inundada, o emprego CLT caiu **0,6 a 0,8 ponto a mais** do que nos municípios sem exposição direta, em maio e junho de 2024.
-   - A diferença sumiu até outubro de 2024.
-   - Na média de mai–dez/2024, a estimativa é de **−0,4 ponto**, sem significância estatística.
-3. **Setores (comparação descritiva, não causal).** Nesses municípios, quem mais caiu foi:
-   - **alojamento e alimentação:** −6,9 pontos, ainda sem recuperação em set/2026;
-   - **indústria:** −3,2 pontos, 9 meses para se recuperar;
-   - **comércio:** −2,4 pontos, 9 meses.
+**Em uma frase:** a enchente de maio de 2024 causou um choque forte, mas curto, no emprego com carteira do RS. Nos municípios mais atingidos, a perda a mais durou dois meses; no fim de 2025, eles tinham crescido tanto quanto os demais. A exceção é alojamento e alimentação.
 
-   *Pista:* sem Porto Alegre, alojamento e alimentação volta para perto do nível anterior a partir de dez/2024. A demora parece concentrada na capital.
-4. **Incerteza.** Os dados não permitem descartar perdas relativas de até **2,8 pontos (≈ 27 mil empregos)** em mai–dez/2024. É o limite do intervalo de confiança, não a estimativa.
-5. **Hipótese, não testada.** O Apoio Financeiro federal (MP 1.230/2024) pagou cerca de 100 mil trabalhadores em julho e agosto de 2024. Ele exigia a manutenção dos vínculos por pelo menos quatro meses (dois de benefício e dois seguintes), segundo o TCU. Ele é compatível com a recuperação rápida, mas não há dados por município para testá-lo.
+### O que os dados mostram
 
-Os pontos são de um índice de emprego CLT (abr/2024 = 100), em relação aos municípios sem exposição direta. Detalhes, método e robustez estão na seção da Fase 4.
+1. **O choque foi grande e imediato.** Em maio e junho de 2024, o RS perdeu **30,6 mil empregos com carteira** (−22,0 mil em maio, −8,6 mil em junho). Para esses meses, o normal seria ganhar 4,4 mil: ficou **35 mil abaixo do normal**. Em julho/2024, o saldo mensal já voltou a ficar acima do normal.
+2. **A exposição se concentrou em poucos municípios.** Os **43 municípios mais atingidos** (10% ou mais dos empregos formais na área alagada, segundo o Ipea) têm **35% dos empregos com carteira do RS** (950 mil de 2,7 milhões); 55% deles em Porto Alegre.
+3. **Nos mais atingidos, a perda a mais durou dois meses.** Em relação aos 385 municípios sem exposição direta, o emprego caiu **0,64 ponto a mais em maio e 0,83 em junho de 2024**, com intervalo de confiança que exclui o zero. A diferença some em **outubro/2024** e não volta.
+4. **Na média, o efeito é pequeno e não significativo:** −0,40 ponto em mai–dez/2024 (p = 0,61), perto de zero em 2025 e 2026. O resultado se repete em 6 versões da análise, e uma **enchente falsa** em mai/2023 dá +0,06 (p = 0,92): o método não inventa efeito.
+5. **No ano, a recuperação foi completa.** Na RAIS, o emprego com carteira cresceu **+4,3% nos mais atingidos e +4,2% nos sem exposição** de dez/2023 a dez/2025 (diferença de −0,6 p.p. em 2024 e +0,2 p.p. em 2025).
+6. **A exceção setorial** (comparação descritiva, não causal). Nos mais atingidos, **alojamento e alimentação caiu 6,9 pontos e não voltou** ao nível de abr/2024 (−4,1 e 13 meses nos sem exposição). **Indústria e comércio caíram cerca de 5 vezes mais** que nos sem exposição e levaram 9 meses para voltar.
+
+Os pontos são de um índice de emprego CLT (abr/2024 = 100), sempre em relação aos municípios sem exposição direta.
+
+### O que os dados não permitem afirmar
+
+- **Que o efeito foi zero.** Não dá para descartar perdas médias de até **2,8 pontos (≈ 27 mil empregos)** em mai–dez/2024. É o limite do intervalo de confiança, não uma estimativa.
+- **Nada sobre o emprego informal:** CAGED e RAIS cobrem só o emprego com carteira.
+- **Que o efeito real é do tamanho estimado.** O grupo de comparação também sentiu a enchente (estradas, logística) e a exposição do Ipea é um piso; as duas coisas puxam a estimativa para zero.
+- **Causa por setor:** a comparação setorial é descritiva.
+
+### Hipóteses em aberto
+
+1. **O apoio federal segurou os empregos.** O Apoio Financeiro (MP 1.230/2024) pagou duas parcelas de R$ 1.412 a cerca de 100 mil trabalhadores em jul–ago/2024, com manutenção do vínculo por pelo menos quatro meses (TCU). O fim da perda a mais coincide com o período. O teste depende dos dados por município, pedidos ao MTE via LAI (resposta até 21/12/2026).
+2. **A demora de alojamento e alimentação está em Porto Alegre.** Sem a capital, o setor volta para perto do nível anterior a partir de dez/2024; Porto Alegre sozinha ainda está em −5,1 pontos em set/2026.
+3. **A reconstrução gerou contratação temporária.** Os CLT por prazo determinado subiram +25,6 mil em 2024 e caíram em 2025, mas o grupo de comparação também teve alta.
+
+## Relatório Power BI
+
+O relatório conta a história em 8 páginas, cada uma com a conclusão no título. Projeto em [`powerbi/`](powerbi/) (formato PBIP); desenho, fundos e scripts em [`powerbi/design/`](powerbi/design/).
+
+| | |
+|---|---|
+| ![Visão geral](powerbi/design/previas/tela_00_visao_geral.png) | ![O choque](powerbi/design/previas/tela_01_choque.png) |
+| ![Exposição](powerbi/design/previas/tela_02_exposicao.png) | ![Efeito](powerbi/design/previas/tela_03_efeito.png) |
+| ![Setores](powerbi/design/previas/tela_04_setores.png) | ![Recuperação](powerbi/design/previas/tela_05_recuperacao.png) |
+| ![Metodologia](powerbi/design/previas/tela_06_metodologia.png) | ![Conclusões](powerbi/design/previas/tela_07_conclusoes.png) |
+
+As imagens são o desenho de referência de cada página; no Power BI, os gráficos são visuais interativos ligados ao modelo (dicas de ferramenta, filtro por região no mapa, navegação pelas abas).
+
+## Arquitetura e ferramentas
+
+![Arquitetura do projeto: fontes públicas, cargas em Python, PostgreSQL 18 em Docker e relatório em Power BI](docs/img/arquitetura.svg)
+
+- **Fontes públicas:** microdados do MTE/PDET (Novo CAGED e RAIS), IBGE, Ipea e decretos do RS. A série oficial do MTE serve só para validar a carga.
+- **Python 3.12 com uv:** download com retomada (py7zr), cargas com polars, fastexcel e pypdf, e gravação no banco com psycopg 3. A estimação usa numpy e scipy.
+- **PostgreSQL 18 em Docker**, acessível só pelo próprio PC: as migrações `sql/001`–`015` criam os fatos, as views do esquema `relatorio` e o modelo em estrela que o Power BI importa.
+- **Power BI Desktop** (formato PBIP) conecta com um usuário só de leitura. Todo cálculo fica no SQL e no Python.
+- **pytest** testa o código e o banco. `scripts/atualizar_relatorio.py` valida o CAGED e refaz a estimação em um comando.
+
+O diagrama foi gerado com [Archify](https://github.com/tt-a1i/archify) a partir de [`docs/img/arquitetura.archify.json`](docs/img/arquitetura.archify.json).
 
 ## Pergunta
 
@@ -54,6 +89,7 @@ Qual foi o impacto da enchente de maio de 2024 no emprego formal do Rio Grande d
 | IBGE, Localidades 2022 e API de localidades | nomes oficiais, sedes municipais, regiões geográficas | 3 |
 | Dados abertos do CNPJ (Receita Federal) | aberturas e baixas de empresas | 5 |
 | CNAE 2.x (IBGE/CONCLA) | hierarquia de setores | 2 |
+| Malha municipal do RS, [geodata-br](https://github.com/tbrugz/geodata-br) (IBGE, licença CC0) | contorno dos municípios no mapa do relatório | 7 |
 
 ## Como rodar (até a Fase 4)
 
@@ -266,12 +302,13 @@ As seções com estoque abaixo de 1.000 em abr/2024 (B, U, T) vêm marcadas como
 
 | Página | Views / tabelas (esquema `relatorio`) |
 |---|---|
-| 1. Contexto | `vw_contexto_mensal`, `vw_perfil_setorial_2023`, `vw_mapa_municipios` |
-| 2. O choque | `vw_saldo_mensal_rs` (mai e jun/2024 em destaque), `vw_saldo_mensal_grupo` |
-| 3. Setores | `vw_setor_alto_vs_controle`, `vw_setor_gap_alto_vs_controle` (descritivas, não causais), `res_setor_mensal`, `res_setor_recuperacao` |
-| 4. Atingidos × sem exposição direta | **`vw_estudo_evento_principal`** (gráfico principal: estudo de evento mensal, A e B), `vw_did_principal_vs_ajustado`, `res_did`, `res_especificacoes` |
-| 5. CLT × estatutários | `vw_rais_tipo_vinculo`, `vw_rais_did_anual` |
-| 6. Metodologia e qualidade | `vw_conclusoes`, `vw_resumo_qualidade`, `vw_pretendencias_resumo`, `res_placebo`, `res_placebo_evento`, `tb_validacao_caged`, `vw_conferencia_estoque`, `tb_fontes` |
+| Visão geral, Exposição | `vw_mapa_municipios` (mapa por faixa de exposição), `vw_contexto_mensal` |
+| O choque | `vw_saldo_mensal_rs` (mai e jun/2024 em destaque) |
+| Efeito | **`vw_estudo_evento_principal`** (estudo de evento mensal com intervalo de confiança) |
+| Setores | `vw_setor_alto_vs_controle`, `res_setor_recuperacao` (descritivas, não causais) |
+| Recuperação | `vw_rais_tipo_vinculo` (índice 2023 = 100, tipo CLT) |
+| Metodologia | `vw_pretendencias_resumo`, `res_placebo`, `tb_validacao_caged` |
+| Conclusões | `vw_conclusoes` |
 
 O Power BI conecta com o usuário `powerbi_leitor`. Ele só tem leitura no esquema `relatorio`; a senha fica no `.env`.
 
@@ -316,6 +353,7 @@ scripts/        comandos executáveis (cargas, validação, estimação, atualiz
 tests/          testes (pytest), incluindo a estimação em painel sintético com efeito conhecido
 docs/           documentos de apoio (guia do modelo do Power BI, pedido via Lei de Acesso à Informação)
 powerbi/        projeto do relatório em Power BI (formato PBIP, sem dados nem senha)
+  design/       fundos das páginas, tema, mapa (TopoJSON), prévias e scripts que geram o desenho
 notebooks/      análise
 data/           dados baixados (fora do Git)
 ```
@@ -343,5 +381,5 @@ O **dicionário de dados** do relatório está no próprio banco: `SELECT * FROM
 
 - **Fase 5 – empresas:** aberturas e baixas de empresas a partir dos dados abertos do CNPJ, com a tabela de conversão dos códigos de município da Receita Federal para o IBGE.
 - **Fase 6 – desempenho:** índices secundários e `EXPLAIN ANALYZE` antes e depois.
-- **Fase 7 – Power BI:** a camada `d_`/`f_`/`t_` (migração 014) e o guia `docs/powerbi_modelo.md` estão prontos; falta montar as páginas no Power BI Desktop e salvar o PBIP em `powerbi/`.
+- **Fase 7 – Power BI:** concluída (8 páginas no estilo storytelling). Falta publicar os prints das páginas neste README.
 - **Apoio Financeiro por município:** pedido via Lei de Acesso à Informação ao MTE, enviado em 30/11/2026 pelo Informa.BR (protocolo 19955.056812/2026-04, prazo até 21/12/2026; texto em `docs/pedido_lai_apoio_financeiro.md`). Se a resposta trouxer os dados, a hipótese da recuperação poderá ser testada.
