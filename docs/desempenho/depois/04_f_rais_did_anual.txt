@@ -1,0 +1,85 @@
+-- f_rais_did_anual (Power BI)
+-- mediana de 16 execuções: 420.1 ms
+
+Nested Loop  (cost=29787.90..29788.08 rows=1 width=164) (actual time=429.253..429.622 rows=16.00 loops=1)
+  Join Filter: ((t.categoria = agregado_1.categoria) AND (t.ano = agregado_1.ano))
+  Rows Removed by Join Filter: 176
+  Buffers: shared hit=10320
+  ->  Subquery Scan on t  (cost=14893.95..14894.05 rows=1 width=98) (actual time=201.121..201.175 rows=16.00 loops=1)
+        Filter: (t.ano > 2023)
+        Rows Removed by Filter: 8
+        Buffers: shared hit=5160
+        ->  WindowAgg  (cost=14893.95..14894.02 rows=2 width=146) (actual time=201.118..201.167 rows=24.00 loops=1)
+              Window: w AS (PARTITION BY agregado.grupo_exposicao, agregado.categoria ORDER BY agregado.ano)
+              Storage: Memory  Maximum Storage: 17kB
+              Buffers: shared hit=5160
+              ->  Sort  (cost=14893.95..14893.96 rows=2 width=74) (actual time=201.098..201.116 rows=24.00 loops=1)
+                    Sort Key: agregado.grupo_exposicao, agregado.categoria, agregado.ano
+                    Sort Method: quicksort  Memory: 26kB
+                    Buffers: shared hit=5160
+                    ->  Subquery Scan on agregado  (cost=12747.91..14893.94 rows=2 width=74) (actual time=201.057..201.083 rows=24.00 loops=1)
+                          Filter: (agregado.grupo_exposicao = ANY ('{alto,baixo}'::text[]))
+                          Rows Removed by Filter: 24
+                          Buffers: shared hit=5160
+                          ->  HashAggregate  (cost=12747.91..14892.59 rows=108 width=106) (actual time=201.046..201.067 rows=48.00 loops=1)
+                                Hash Key: f.ano, (CASE WHEN g.tipo_clt THEN 'tipo_clt'::text WHEN (g.grupo = 'estatutario'::text) THEN 'estatutario'::text WHEN (g.grupo = 'outros_publicos'::text) THEN 'outros_publicos'::text ELSE 'demais'::text END), m.grupo_exposicao
+                                Hash Key: f.ano, (CASE WHEN g.tipo_clt THEN 'tipo_clt'::text WHEN (g.grupo = 'estatutario'::text) THEN 'estatutario'::text WHEN (g.grupo = 'outros_publicos'::text) THEN 'outros_publicos'::text ELSE 'demais'::text END)
+                                Batches: 1  Memory Usage: 48kB
+                                Buffers: shared hit=5160
+                                ->  Hash Join  (cost=31.45..9889.78 rows=285813 width=70) (actual time=0.400..119.445 rows=285813.00 loops=1)
+                                      Hash Cond: (f.cod_municipio = m.cod_ibge)
+                                      Buffers: shared hit=5160
+                                      ->  Hash Join  (cost=1.25..9102.93 rows=285813 width=42) (actual time=0.256..79.333 rows=285813.00 loops=1)
+                                            Hash Cond: (f.grupo_vinculo = g.grupo)
+                                            Buffers: shared hit=5141
+                                            ->  Seq Scan on fato_estoque_rais_pdet f  (cost=0.00..7998.13 rows=285813 width=26) (actual time=0.230..26.868 rows=285813.00 loops=1)
+                                                  Buffers: shared hit=5140
+                                            ->  Hash  (cost=1.14..1.14 rows=9 width=43) (actual time=0.018..0.020 rows=9.00 loops=1)
+                                                  Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                  Buffers: shared hit=1
+                                                  ->  Seq Scan on dim_grupo_vinculo g  (cost=0.00..1.14 rows=9 width=43) (actual time=0.008..0.012 rows=9.00 loops=1)
+                                                        Buffers: shared hit=1
+                                      ->  Hash  (cost=23.98..23.98 rows=498 width=36) (actual time=0.136..0.137 rows=498.00 loops=1)
+                                            Buckets: 1024  Batches: 1  Memory Usage: 35kB
+                                            Buffers: shared hit=19
+                                            ->  Seq Scan on dim_municipio m  (cost=0.00..23.98 rows=498 width=36) (actual time=0.004..0.077 rows=498.00 loops=1)
+                                                  Buffers: shared hit=19
+  ->  WindowAgg  (cost=14893.95..14893.99 rows=1 width=146) (actual time=14.258..14.275 rows=12.00 loops=16)
+        Window: w AS (PARTITION BY agregado_1.categoria ORDER BY agregado_1.ano)
+        Storage: Memory  Maximum Storage: 17kB
+        Buffers: shared hit=5160
+        ->  Sort  (cost=14893.95..14893.96 rows=1 width=74) (actual time=14.254..14.255 rows=12.00 loops=16)
+              Sort Key: agregado_1.categoria, agregado_1.ano
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=5160
+              ->  Subquery Scan on agregado_1  (cost=12747.91..14893.94 rows=1 width=74) (actual time=228.019..228.041 rows=12.00 loops=1)
+                    Filter: (agregado_1.grupo_exposicao = 'sem_exposicao_direta'::text)
+                    Rows Removed by Filter: 36
+                    Buffers: shared hit=5160
+                    ->  HashAggregate  (cost=12747.91..14892.59 rows=108 width=106) (actual time=228.016..228.031 rows=48.00 loops=1)
+                          Hash Key: f_1.ano, (CASE WHEN g_1.tipo_clt THEN 'tipo_clt'::text WHEN (g_1.grupo = 'estatutario'::text) THEN 'estatutario'::text WHEN (g_1.grupo = 'outros_publicos'::text) THEN 'outros_publicos'::text ELSE 'demais'::text END), m_1.grupo_exposicao
+                          Hash Key: f_1.ano, (CASE WHEN g_1.tipo_clt THEN 'tipo_clt'::text WHEN (g_1.grupo = 'estatutario'::text) THEN 'estatutario'::text WHEN (g_1.grupo = 'outros_publicos'::text) THEN 'outros_publicos'::text ELSE 'demais'::text END)
+                          Batches: 1  Memory Usage: 48kB
+                          Buffers: shared hit=5160
+                          ->  Hash Join  (cost=31.45..9889.78 rows=285813 width=70) (actual time=0.254..134.408 rows=285813.00 loops=1)
+                                Hash Cond: (f_1.cod_municipio = m_1.cod_ibge)
+                                Buffers: shared hit=5160
+                                ->  Hash Join  (cost=1.25..9102.93 rows=285813 width=42) (actual time=0.120..89.487 rows=285813.00 loops=1)
+                                      Hash Cond: (f_1.grupo_vinculo = g_1.grupo)
+                                      Buffers: shared hit=5141
+                                      ->  Seq Scan on fato_estoque_rais_pdet f_1  (cost=0.00..7998.13 rows=285813 width=26) (actual time=0.099..31.387 rows=285813.00 loops=1)
+                                            Buffers: shared hit=5140
+                                      ->  Hash  (cost=1.14..1.14 rows=9 width=43) (actual time=0.013..0.014 rows=9.00 loops=1)
+                                            Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                            Buffers: shared hit=1
+                                            ->  Seq Scan on dim_grupo_vinculo g_1  (cost=0.00..1.14 rows=9 width=43) (actual time=0.006..0.008 rows=9.00 loops=1)
+                                                  Buffers: shared hit=1
+                                ->  Hash  (cost=23.98..23.98 rows=498 width=36) (actual time=0.128..0.129 rows=498.00 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 35kB
+                                      Buffers: shared hit=19
+                                      ->  Seq Scan on dim_municipio m_1  (cost=0.00..23.98 rows=498 width=36) (actual time=0.004..0.071 rows=498.00 loops=1)
+                                            Buffers: shared hit=19
+Planning:
+  Buffers: shared hit=20
+Planning Time: 1.058 ms
+Execution Time: 429.798 ms

@@ -1,0 +1,214 @@
+{
+  "public.vw_comparacao_rais_2023": {
+    "linhas": 10437,
+    "md5": "90b5d059e432634a86e2e9a05569e981"
+  },
+  "public.vw_emprego_rs_mensal": {
+    "linhas": 57,
+    "md5": "da4d2ca37bd37fa12dc1ad0d2ceb94f2"
+  },
+  "public.vw_estoque_rais_pdet_rs": {
+    "linhas": 27,
+    "md5": "2a850d9006113375e8b05b3b3dbca67a"
+  },
+  "public.vw_estoque_rais_rs": {
+    "linhas": 44,
+    "md5": "a116681642737df4768ca3dae4db1b2a"
+  },
+  "public.vw_qualidade_caged_negativos": {
+    "linhas": 2,
+    "md5": "0e133729e87d407c41d42ca3d199fa44"
+  },
+  "relatorio.d_calendario": {
+    "linhas": 57,
+    "md5": "142fab2c4f36f64c2f2b0a9bedd9e171"
+  },
+  "relatorio.d_categoria_vinculo": {
+    "linhas": 4,
+    "md5": "c0a0422ef720cd8ad8cd65a629dcbba1"
+  },
+  "relatorio.d_especificacao": {
+    "linhas": 11,
+    "md5": "c490cd718301a44850e93ae873cf786f"
+  },
+  "relatorio.d_grupo_estimacao": {
+    "linhas": 21,
+    "md5": "f6dd45b4c265affff8aa6f7097cb3755"
+  },
+  "relatorio.d_grupo_exposicao": {
+    "linhas": 4,
+    "md5": "1e03f3d1770346d404c5171e3d034b2a"
+  },
+  "relatorio.d_municipio": {
+    "linhas": 497,
+    "md5": "d6bf7e78fb70edb284ebd05aac69a31b"
+  },
+  "relatorio.d_secao": {
+    "linhas": 21,
+    "md5": "dd7f17783a1f85da931d91a1723bd565"
+  },
+  "relatorio.f_conferencia_estoque": {
+    "linhas": 75,
+    "md5": "df290b5abaa8fe8e20cfc927e15909d6"
+  },
+  "relatorio.f_contexto_mensal": {
+    "linhas": 57,
+    "md5": "5f676e0b7f38b8f3497fae8395557c9c"
+  },
+  "relatorio.f_did": {
+    "linhas": 63,
+    "md5": "4b16a1baa5592f49065b83a4af45ba34"
+  },
+  "relatorio.f_did_principal_vs_ajustado": {
+    "linhas": 6,
+    "md5": "7e05b46dece984a631694cee93ba9bf6"
+  },
+  "relatorio.f_estudo_evento": {
+    "linhas": 1197,
+    "md5": "f3c84ca00cece7895190daa84a89bf1b"
+  },
+  "relatorio.f_placebo": {
+    "linhas": 4,
+    "md5": "2bffb4af4fec35302995ef29b61fe4f1"
+  },
+  "relatorio.f_placebo_evento": {
+    "linhas": 112,
+    "md5": "c9940b334cb227d820f9bfacd1e1f92b"
+  },
+  "relatorio.f_pretendencias": {
+    "linhas": 21,
+    "md5": "e2be3b7fd91f9862a97f356b7d0e90ed"
+  },
+  "relatorio.f_rais_did_anual": {
+    "linhas": 16,
+    "md5": "6045831d6582d51cc545766abc5f24db"
+  },
+  "relatorio.f_rais_tipo_vinculo": {
+    "linhas": 48,
+    "md5": "6952a6412218f60d2f8384c8d9e3b63c"
+  },
+  "relatorio.f_rais_vinculos": {
+    "linhas": 27590,
+    "md5": "6ad1c3dc0d21d985cfe1d1073c60f9d3"
+  },
+  "relatorio.f_saldo_grupo": {
+    "linhas": 171,
+    "md5": "312f59c1c84646fe5b6c02997e2ce3ef"
+  },
+  "relatorio.f_saldo_rs": {
+    "linhas": 57,
+    "md5": "fb4f10879ec44ed63d767a1185f81487"
+  },
+  "relatorio.f_setor_alto_vs_controle": {
+    "linhas": 42,
+    "md5": "1b2d860ea6c16d88bc31996b89574de4"
+  },
+  "relatorio.f_setor_gap_comparacao": {
+    "linhas": 1260,
+    "md5": "fd88272f12ab26841927e1a98a1192c9"
+  },
+  "relatorio.f_setor_mensal": {
+    "linhas": 5040,
+    "md5": "61278e59c2e6c687cb64496f1c31beaf"
+  },
+  "relatorio.f_setor_recuperacao": {
+    "linhas": 168,
+    "md5": "0e779e1a1fb0e4af10cbab64e7700221"
+  },
+  "relatorio.f_validacao_caged": {
+    "linhas": 57,
+    "md5": "26036a478b8ff8e2d730b84e4e15f76e"
+  },
+  "relatorio.mv_estoque_clt_mensal": {
+    "linhas": 437589,
+    "md5": "6c2e2d257c85e6e45e0009443bfd65eb"
+  },
+  "relatorio.t_conclusoes": {
+    "linhas": 8,
+    "md5": "c8b413bb0c98d8d1dba95c7b6d1b38a5"
+  },
+  "relatorio.t_execucao": {
+    "linhas": 1,
+    "md5": "52d0c1234f3dceabe6d8a0addf8f3a9d"
+  },
+  "relatorio.t_fontes": {
+    "linhas": 10,
+    "md5": "9aaf35bff3b19f49137148067e65bdb4"
+  },
+  "relatorio.t_resumo_qualidade": {
+    "linhas": 10,
+    "md5": "dce83d18c77c49866f0f6ca13265b989"
+  },
+  "relatorio.vw_conclusoes": {
+    "linhas": 8,
+    "md5": "c8b413bb0c98d8d1dba95c7b6d1b38a5"
+  },
+  "relatorio.vw_conferencia_estoque": {
+    "linhas": 75,
+    "md5": "4a83b3feba6b4a9fb1442ba47bec123d"
+  },
+  "relatorio.vw_conferencia_estoque_municipio": {
+    "linhas": 1491,
+    "md5": "8ab7398c78dce5a97e424b43c8e87ef4"
+  },
+  "relatorio.vw_contexto_mensal": {
+    "linhas": 57,
+    "md5": "5f676e0b7f38b8f3497fae8395557c9c"
+  },
+  "relatorio.vw_dicionario": {
+    "linhas": 508,
+    "md5": "ad9f21984f79ca4a5afe7974565b6746"
+  },
+  "relatorio.vw_did_principal_vs_ajustado": {
+    "linhas": 6,
+    "md5": "9899cde30be60825aea1d54e4a36e605"
+  },
+  "relatorio.vw_estudo_evento_principal": {
+    "linhas": 228,
+    "md5": "b33f7314631c851e7bcd5126c8df165c"
+  },
+  "relatorio.vw_evento_principal_vs_ajustado": {
+    "linhas": 114,
+    "md5": "5dbf76e1e343ebb4308a8d65f88eeb2c"
+  },
+  "relatorio.vw_mapa_municipios": {
+    "linhas": 497,
+    "md5": "23549123a6632243de9f6c9733bca506"
+  },
+  "relatorio.vw_perfil_setorial_2023": {
+    "linhas": 21,
+    "md5": "a4ad74211c02b089c792e40d9d553a06"
+  },
+  "relatorio.vw_pretendencias_resumo": {
+    "linhas": 21,
+    "md5": "a267f87acc7c2623a9e9f507fc3be050"
+  },
+  "relatorio.vw_rais_did_anual": {
+    "linhas": 16,
+    "md5": "aefeacfae5730b9d73a47b5a802f6a55"
+  },
+  "relatorio.vw_rais_tipo_vinculo": {
+    "linhas": 48,
+    "md5": "89310e9cd3d4f42d9b0ed70a4813a03a"
+  },
+  "relatorio.vw_resumo_qualidade": {
+    "linhas": 10,
+    "md5": "dce83d18c77c49866f0f6ca13265b989"
+  },
+  "relatorio.vw_saldo_mensal_grupo": {
+    "linhas": 171,
+    "md5": "312f59c1c84646fe5b6c02997e2ce3ef"
+  },
+  "relatorio.vw_saldo_mensal_rs": {
+    "linhas": 57,
+    "md5": "fb4f10879ec44ed63d767a1185f81487"
+  },
+  "relatorio.vw_setor_alto_vs_controle": {
+    "linhas": 42,
+    "md5": "a656ec06a22c97166b4fc2c4501e50e6"
+  },
+  "relatorio.vw_setor_gap_alto_vs_controle": {
+    "linhas": 1260,
+    "md5": "fd88272f12ab26841927e1a98a1192c9"
+  }
+}

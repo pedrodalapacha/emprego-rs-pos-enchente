@@ -1,0 +1,72 @@
+-- f_contexto_mensal (Power BI)
+-- mediana de 16 execuções: 252.8 ms
+
+WindowAgg  (cost=43509.57..43529.35 rows=57 width=92) (actual time=249.050..252.925 rows=57.00 loops=1)
+  Window: w1 AS (ORDER BY mv_estoque_clt_mensal.competencia)
+  Storage: Memory  Maximum Storage: 17kB
+  Buffers: shared hit=28072
+  ->  Merge Join  (cost=43509.23..43527.92 rows=57 width=60) (actual time=249.021..252.842 rows=57.00 loops=1)
+        Merge Cond: (mv_estoque_clt_mensal.competencia = o.competencia)
+        Buffers: shared hit=28072
+        ->  Finalize GroupAggregate  (cost=7827.33..7845.03 rows=57 width=36) (actual time=83.172..83.416 rows=57.00 loops=1)
+              Group Key: mv_estoque_clt_mensal.competencia
+              Buffers: shared hit=4106
+              ->  Gather Merge  (cost=7827.33..7843.29 rows=137 width=36) (actual time=83.143..83.295 rows=171.00 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=4106
+                    ->  Sort  (cost=6827.31..6827.45 rows=57 width=36) (actual time=59.081..59.088 rows=57.00 loops=3)
+                          Sort Key: mv_estoque_clt_mensal.competencia
+                          Sort Method: quicksort  Memory: 29kB
+                          Buffers: shared hit=4106
+                          Worker 0:  Sort Method: quicksort  Memory: 29kB
+                          Worker 1:  Sort Method: quicksort  Memory: 29kB
+                          ->  Partial HashAggregate  (cost=6824.93..6825.65 rows=57 width=36) (actual time=59.002..59.024 rows=57.00 loops=3)
+                                Group Key: mv_estoque_clt_mensal.competencia
+                                Batches: 1  Memory Usage: 56kB
+                                Buffers: shared hit=4090
+                                Worker 0:  Batches: 1  Memory Usage: 56kB
+                                Worker 1:  Batches: 1  Memory Usage: 56kB
+                                ->  Parallel Seq Scan on mv_estoque_clt_mensal  (cost=0.00..5913.29 rows=182329 width=8) (actual time=0.012..13.512 rows=145863.00 loops=3)
+                                      Buffers: shared hit=4090
+        ->  Sort  (cost=35681.90..35682.04 rows=57 width=28) (actual time=165.842..169.394 rows=57.00 loops=1)
+              Sort Key: o.competencia
+              Sort Method: quicksort  Memory: 27kB
+              Buffers: shared hit=23966
+              ->  Subquery Scan on o  (cost=35661.24..35680.23 rows=57 width=28) (actual time=165.710..169.358 rows=57.00 loops=1)
+                    Buffers: shared hit=23966
+                    ->  Hash Full Join  (cost=35661.24..35679.66 rows=57 width=36) (actual time=165.707..169.346 rows=57.00 loops=1)
+                          Hash Cond: (fato_emprego_mensal.competencia = qualidade_emprego_sem_subclasse.competencia)
+                          Buffers: shared hit=23966
+                          ->  Finalize GroupAggregate  (cost=35658.94..35676.49 rows=57 width=20) (actual time=165.633..169.246 rows=57.00 loops=1)
+                                Group Key: fato_emprego_mensal.competencia
+                                Buffers: shared hit=23964
+                                ->  Gather Merge  (cost=35658.94..35674.90 rows=137 width=20) (actual time=165.619..169.199 rows=165.00 loops=1)
+                                      Workers Planned: 2
+                                      Workers Launched: 2
+                                      Buffers: shared hit=23964
+                                      ->  Sort  (cost=34658.92..34659.06 rows=57 width=20) (actual time=142.252..142.257 rows=55.00 loops=3)
+                                            Sort Key: fato_emprego_mensal.competencia
+                                            Sort Method: quicksort  Memory: 27kB
+                                            Buffers: shared hit=23964
+                                            Worker 0:  Sort Method: quicksort  Memory: 27kB
+                                            Worker 1:  Sort Method: quicksort  Memory: 27kB
+                                            ->  Partial HashAggregate  (cost=34656.68..34657.25 rows=57 width=20) (actual time=142.184..142.194 rows=55.00 loops=3)
+                                                  Group Key: fato_emprego_mensal.competencia
+                                                  Batches: 1  Memory Usage: 32kB
+                                                  Buffers: shared hit=23948
+                                                  Worker 0:  Batches: 1  Memory Usage: 32kB
+                                                  Worker 1:  Batches: 1  Memory Usage: 32kB
+                                                  ->  Parallel Seq Scan on fato_emprego_mensal  (cost=0.00..30067.25 rows=611925 width=12) (actual time=2.923..40.955 rows=489539.67 loops=3)
+                                                        Buffers: shared hit=23948
+                          ->  Hash  (cost=2.21..2.21 rows=7 width=20) (actual time=0.056..0.058 rows=7.00 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=2
+                                ->  HashAggregate  (cost=2.14..2.21 rows=7 width=20) (actual time=0.048..0.050 rows=7.00 loops=1)
+                                      Group Key: qualidade_emprego_sem_subclasse.competencia
+                                      Batches: 1  Memory Usage: 32kB
+                                      Buffers: shared hit=2
+                                      ->  Seq Scan on qualidade_emprego_sem_subclasse  (cost=0.00..2.08 rows=8 width=12) (actual time=0.028..0.030 rows=8.00 loops=1)
+                                            Buffers: shared hit=2
+Planning Time: 0.346 ms
+Execution Time: 253.036 ms

@@ -1,0 +1,29 @@
+-- f_rais_vinculos (Power BI)
+-- mediana de 16 execuções: 251.4 ms
+
+HashAggregate  (cost=17856.88..24197.36 rows=281799 width=88) (actual time=239.084..247.268 rows=27590.00 loops=1)
+  Group Key: make_date((f.ano)::integer, 12, 1), f.cod_municipio, (c.secao)::text, CASE WHEN g.tipo_clt THEN 'tipo_clt'::text WHEN (g.grupo = 'estatutario'::text) THEN 'estatutario'::text WHEN (g.grupo = 'outros_publicos'::text) THEN 'outros_publicos'::text ELSE 'demais'::text END
+  Batches: 1  Memory Usage: 6169kB
+  Buffers: shared hit=5252
+  ->  Hash Join  (cost=142.73..13569.69 rows=285813 width=80) (actual time=0.766..166.279 rows=285813.00 loops=1)
+        Hash Cond: (f.subclasse = c.subclasse)
+        Buffers: shared hit=5252
+        ->  Hash Join  (cost=1.20..9102.89 rows=285813 width=34) (actual time=0.197..78.804 rows=285813.00 loops=1)
+              Hash Cond: (f.grupo_vinculo = g.grupo)
+              Buffers: shared hit=5141
+              ->  Seq Scan on fato_estoque_rais_pdet f  (cost=0.00..7998.13 rows=285813 width=38) (actual time=0.165..18.730 rows=285813.00 loops=1)
+                    Buffers: shared hit=5140
+              ->  Hash  (cost=1.09..1.09 rows=9 width=12) (actual time=0.021..0.023 rows=9.00 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on dim_grupo_vinculo g  (cost=0.00..1.09 rows=9 width=12) (actual time=0.010..0.011 rows=9.00 loops=1)
+                          Buffers: shared hit=1
+        ->  Hash  (cost=124.57..124.57 rows=1357 width=10) (actual time=0.553..0.555 rows=1357.00 loops=1)
+              Buckets: 2048  Batches: 1  Memory Usage: 72kB
+              Buffers: shared hit=111
+              ->  Seq Scan on dim_cnae c  (cost=0.00..124.57 rows=1357 width=10) (actual time=0.007..0.374 rows=1357.00 loops=1)
+                    Buffers: shared hit=111
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.392 ms
+Execution Time: 248.827 ms

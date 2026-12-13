@@ -1,6 +1,6 @@
 # Emprego no RS depois da enchente de 2024
 
-> Projeto de portfólio em Python + SQL (PostgreSQL) + Power BI. **Fases 0 a 4 e o relatório Power BI concluídos**; próxima: Fase 5 (empresas, CNPJ).
+> Projeto de portfólio em Python + SQL (PostgreSQL) + Power BI. **Fases 0 a 4, 6 e o relatório Power BI concluídos**; a Fase 5 aguarda a resposta do pedido via LAI (prazo 21/12/2026).
 
 ## Conclusões
 
@@ -49,7 +49,7 @@ As imagens são o desenho de referência de cada página; no Power BI, os gráfi
 
 - **Fontes públicas:** microdados do MTE/PDET (Novo CAGED e RAIS), IBGE, Ipea e decretos do RS. A série oficial do MTE serve só para validar a carga.
 - **Python 3.12 com uv:** download com retomada (py7zr), cargas com polars, fastexcel e pypdf, e gravação no banco com psycopg 3. A estimação usa numpy e scipy.
-- **PostgreSQL 18 em Docker**, acessível só pelo próprio PC: as migrações `sql/001`–`015` criam os fatos, as views do esquema `relatorio` e o modelo em estrela que o Power BI importa.
+- **PostgreSQL 18 em Docker**, acessível só pelo próprio PC: as migrações `sql/001`–`016` criam os fatos, as views do esquema `relatorio` e o modelo em estrela que o Power BI importa.
 - **Power BI Desktop** (formato PBIP) conecta com um usuário só de leitura. Todo cálculo fica no SQL e no Python.
 - **pytest** testa o código e o banco. `scripts/atualizar_relatorio.py` valida o CAGED e refaz a estimação em um comando.
 
@@ -71,7 +71,7 @@ Qual foi o impacto da enchente de maio de 2024 no emprego formal do Rio Grande d
 | 3 | Exposição de cada município à enchente (% dos empregos na mancha de inundação, Ipea) + nomes e sedes do IBGE | concluída |
 | 4 | **Views analíticas no PostgreSQL, pensadas para alimentar o relatório:** índice de emprego, setores, atingidos × não atingidos, CLT × estatutários; estimação em Python com resultados no banco | concluída |
 | 5 | Aberturas e baixas de empresas (dados abertos do CNPJ) | a fazer |
-| 6 | Desempenho do banco (índices, `EXPLAIN ANALYZE`) | a fazer |
+| 6 | Desempenho do banco (índices, `EXPLAIN ANALYZE`) | concluída |
 | 7 | **Relatório em Power BI** (8 páginas, storytelling) + README final | concluída |
 
 **Mudança de plano (30/11/2026):** a Fase 7 passou a ser um relatório em **Power BI**, no lugar do Streamlit. O Power BI lê diretamente as views analíticas do PostgreSQL. Por isso, **os cálculos ficam no SQL (Fase 4), não em DAX**: índices, taxas e comparações chegam prontos ao relatório, que só cuida da visualização. Assim, a mesma regra vale para quem consultar o banco por qualquer outra ferramenta, e cada número do relatório pode ser conferido com uma consulta SQL.
@@ -344,14 +344,62 @@ O levantamento foi feito em 30/11/2026, **sem carregar nada**: só catálogos, c
 
 O código 00WI ajuda a localizar a despesa no Portal da Transparência, mas lá ela aparece em nível estadual.
 
+## Fase 6: desempenho do banco
+
+Medimos as 8 consultas mais pesadas do projeto: 6 views que o Power BI importa e 2 consultas do `atualizar_relatorio.py`. **Dois índices pequenos trouxeram ganho e ficaram; os outros nove testados saíram.**
+
+| Consulta | Antes | Depois | Variação | O que mudou no plano |
+|---|---|---|---|---|
+| `t_resumo_qualidade` | 1.613 ms | 1.351 ms | **−16%** | Seq Scan no CAGED → Index Scan; 2 Seq Scans no estoque mensal → Index Only Scan |
+| `f_conferencia_estoque` | 345 ms | 277 ms | **−20%** | Parallel Seq Scan no estoque mensal → Index Only Scan |
+| Atualização do estoque mensal (`REFRESH`) | 4.509 ms | 4.212 ms | −7% (ruído) | nada |
+| `f_rais_did_anual` | 463 ms | 420 ms | −9% (ruído) | nada |
+| `f_rais_vinculos` | 251 ms | 248 ms | −1% (ruído) | nada |
+| `f_contexto_mensal` | 247 ms | 253 ms | +2% (ruído) | nada |
+| Estoque por setor e grupo (estimação) | 207 ms | 205 ms | −1% (ruído) | nada |
+| `f_saldo_rs` | 180 ms | 178 ms | −1% (ruído) | nada |
+
+As seis últimas não usam os índices novos e servem de controle: mostram que diferenças de até 9% são só oscilação da máquina. As duas primeiras melhoraram em todas as 4 rodadas.
+
+**Os índices** (migração `sql/016`) são parciais, ou seja, guardam só as linhas que a consulta procura:
+
+| Índice | O que faz | Espaço (`pg_relation_size`) |
+|---|---|---|
+| `ix_fato_emprego_mensal_negativos` | Acha as 2 células negativas do CAGED sem ler 1,47 milhão de linhas (essa etapa cai de ~158 ms para menos de 1 ms) | 16 kB |
+| `ix_mv_estoque_clt_mensal_dezembro` | Guarda só os meses de dezembro do estoque mensal (7% das linhas), usados na conferência com a RAIS | 960 kB |
+
+**Por que tão poucos.** Quase todas as consultas somam a tabela inteira, e nesse caso ler tudo em sequência já é o melhor plano. Índice só ajuda quem busca uma fração pequena das linhas. Testados e descartados:
+- **CAGED:** município + competência (10 MB; o plano usa o índice, mas o `REFRESH` não fica mais rápido), subclasse e duas versões de cobertura (44 e 69 MB).
+- **RAIS:** subclasse e cobertura.
+- **Estoque mensal:** município + seção, cobertura por competência e estoque negativo.
+
+**View materializada:** não compensa. As consultas do Power BI levam menos de 1,5 s e só rodam na importação; mais uma cópia dos dados teria de ser atualizada a cada carga.
+
+**O que ainda pesa, e não se resolve com índice:**
+- No `REFRESH`, mais da metade do tempo é compilação JIT do PostgreSQL, não leitura. Num teste exploratório com `jit = off`, caiu de ~4,1 s para ~3,4 s.
+- Em `t_resumo_qualidade`, contar as células município × seção ordena 18 MB em disco (~0,5 s). Trocar o `count(DISTINCT (...))` por um `SELECT DISTINCT` em subconsulta dá o mesmo número em ~0,1 s.
+
+**Os números não mudaram:** a contagem de linhas e o hash do conteúdo das 52 views e da view materializada são idênticos com e sem os índices.
+
+**Como reproduzir:**
+
+```powershell
+uv run python scripts/aplicar_sql.py              # cria os índices (migração 016)
+uv run python scripts/medir_desempenho.py         # mede sem e com os índices (~5 min)
+uv run python scripts/medir_desempenho.py comparar  # mostra de novo a última tabela
+```
+
+O script roda `VACUUM ANALYZE` e depois `EXPLAIN (ANALYZE, BUFFERS)` em 4 rodadas. Em cada uma, a consulta roda 5 vezes sem os índices e 5 vezes com eles; a primeira de cada 5 é descartada (cache frio) e o tempo é a mediana das 16 restantes. "Sem os índices" é um `DROP INDEX` numa transação desfeita. Alternar os dois lados foi necessário: medindo tudo "antes" e depois tudo "depois", a oscilação da máquina chegava a 34%. Os planos estão em [`docs/desempenho/`](docs/desempenho/). Os tempos são de um notebook com 16 GB e com outros programas abertos; em outra máquina, compare a variação, não os milissegundos.
+
 ## Estrutura
 
 ```
-sql/            migrações versionadas (001_ a 015_); 008 em diante criam o esquema "relatorio"
+sql/            migrações versionadas (001_ a 016_); o esquema "relatorio" começa na 008
 src/emprego_rs/ código Python reutilizável (configuração, conexão, cargas, estimação)
 scripts/        comandos executáveis (cargas, validação, estimação, atualizar_relatorio.py)
 tests/          testes (pytest), incluindo a estimação em painel sintético com efeito conhecido
 docs/           documentos de apoio (guia do modelo do Power BI, pedido via Lei de Acesso à Informação)
+  desempenho/   planos e tempos da Fase 6, antes e depois dos índices
 powerbi/        projeto do relatório em Power BI (formato PBIP, sem dados nem senha)
   design/       fundos das páginas, tema, mapa (TopoJSON), prévias e scripts que geram o desenho
 notebooks/      análise
@@ -380,7 +428,6 @@ O **dicionário de dados** do relatório está no próprio banco: `SELECT * FROM
 ## Próximos passos
 
 - **Fase 5 – empresas:** aberturas e baixas de empresas a partir dos dados abertos do CNPJ, com a tabela de conversão dos códigos de município da Receita Federal para o IBGE.
-- **Fase 6 – desempenho:** índices secundários e `EXPLAIN ANALYZE` antes e depois.
 - **Fase 7 – Power BI:** concluída (8 páginas no estilo storytelling; telas na seção "Relatório Power BI"). Possível extra: exportar o relatório em PDF para quem não tem o Power BI Desktop.
 - **Apoio Financeiro por município:** pedido via Lei de Acesso à Informação ao MTE, enviado em 30/11/2026 pelo Informa.BR (protocolo 19955.056812/2026-04, prazo até 21/12/2026; texto em `docs/pedido_lai_apoio_financeiro.md`). Se a resposta trouxer os dados, a hipótese da recuperação poderá ser testada.
 

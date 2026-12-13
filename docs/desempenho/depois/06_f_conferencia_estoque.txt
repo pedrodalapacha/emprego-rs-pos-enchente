@@ -1,0 +1,109 @@
+-- f_conferencia_estoque (Power BI)
+-- mediana de 16 execuções: 277.2 ms
+
+Subquery Scan on vw_conferencia_estoque  (cost=16720.61..19318.05 rows=3931 width=224) (actual time=256.326..276.530 rows=75.00 loops=1)
+  Buffers: shared hit=5502
+  ->  Append  (cost=16720.61..19249.26 rows=3931 width=159) (actual time=256.316..276.468 rows=75.00 loops=1)
+        Buffers: shared hit=5502
+        CTE rais
+          ->  HashAggregate  (cost=10849.13..11162.24 rows=31311 width=16) (actual time=177.547..182.893 rows=21472.00 loops=1)
+                Group Key: f.ano, f.cod_municipio, c_3.secao
+                Batches: 1  Memory Usage: 2073kB
+                Buffers: shared hit=5252
+                ->  Hash Join  (cost=142.67..9578.85 rows=127028 width=12) (actual time=0.645..125.478 rows=276704.00 loops=1)
+                      Hash Cond: (f.subclasse = c_3.subclasse)
+                      Buffers: shared hit=5252
+                      ->  Hash Join  (cost=1.14..9102.83 rows=127028 width=18) (actual time=0.138..72.775 rows=276704.00 loops=1)
+                            Hash Cond: (f.grupo_vinculo = g.grupo)
+                            Buffers: shared hit=5141
+                            ->  Seq Scan on fato_estoque_rais_pdet f  (cost=0.00..7998.13 rows=285813 width=34) (actual time=0.118..17.030 rows=285813.00 loops=1)
+                                  Buffers: shared hit=5140
+                            ->  Hash  (cost=1.09..1.09 rows=4 width=11) (actual time=0.013..0.015 rows=4.00 loops=1)
+                                  Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                  Buffers: shared hit=1
+                                  ->  Seq Scan on dim_grupo_vinculo g  (cost=0.00..1.09 rows=4 width=11) (actual time=0.007..0.008 rows=4.00 loops=1)
+                                        Filter: tipo_clt
+                                        Rows Removed by Filter: 5
+                                        Buffers: shared hit=1
+                      ->  Hash  (cost=124.57..124.57 rows=1357 width=10) (actual time=0.496..0.498 rows=1357.00 loops=1)
+                            Buckets: 2048  Batches: 1  Memory Usage: 72kB
+                            Buffers: shared hit=111
+                            ->  Seq Scan on dim_cnae c_3  (cost=0.00..124.57 rows=1357 width=10) (actual time=0.004..0.262 rows=1357.00 loops=1)
+                                  Buffers: shared hit=111
+        CTE celula
+          ->  Hash Join  (cost=3863.76..4697.32 rows=31311 width=56) (actual time=221.849..246.283 rows=23054.00 loops=1)
+                Hash Cond: (COALESCE((EXTRACT(year FROM e.competencia))::integer, (a.ano)::integer) = rais.ano)
+                Buffers: shared hit=5372
+                ->  Merge Full Join  (cost=3154.76..3657.28 rows=31311 width=36) (actual time=29.157..44.726 rows=30731.00 loops=1)
+                      Merge Cond: ((((EXTRACT(year FROM e.competencia))::integer) = a.ano) AND (e.cod_municipio = a.cod_municipio) AND (e.secao = a.secao))
+                      Buffers: shared hit=120
+                      ->  Sort  (cost=190.49..195.96 rows=2188 width=14) (actual time=12.709..14.084 rows=30708.00 loops=1)
+                            Sort Key: ((EXTRACT(year FROM e.competencia))::integer), e.cod_municipio, e.secao
+                            Sort Method: quicksort  Memory: 1968kB
+                            Buffers: shared hit=120
+                            ->  Index Only Scan using ix_mv_estoque_clt_mensal_dezembro on mv_estoque_clt_mensal e  (cost=0.29..69.11 rows=2188 width=14) (actual time=0.046..6.826 rows=30708.00 loops=1)
+                                  Heap Fetches: 0
+                                  Index Searches: 1
+                                  Buffers: shared hit=120
+                      ->  Sort  (cost=2964.27..3042.55 rows=31311 width=22) (actual time=16.433..19.416 rows=21472.00 loops=1)
+                            Sort Key: a.ano, a.cod_municipio, a.secao
+                            Sort Method: quicksort  Memory: 1607kB
+                            ->  CTE Scan on rais a  (cost=0.00..626.22 rows=31311 width=22) (actual time=0.002..1.209 rows=21472.00 loops=1)
+                                  Storage: Memory  Maximum Storage: 1263kB
+                ->  Hash  (cost=706.50..706.50 rows=200 width=2) (actual time=190.301..190.302 rows=3.00 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                      Buffers: shared hit=5252
+                      ->  HashAggregate  (cost=704.50..706.50 rows=200 width=2) (actual time=190.290..190.291 rows=3.00 loops=1)
+                            Group Key: rais.ano
+                            Batches: 1  Memory Usage: 32kB
+                            Buffers: shared hit=5252
+                            ->  CTE Scan on rais  (cost=0.00..626.22 rows=31311 width=2) (actual time=177.552..187.976 rows=21472.00 loops=1)
+                                  Storage: Memory  Maximum Storage: 1263kB
+                                  Buffers: shared hit=5252
+        ->  HashAggregate  (cost=861.05..864.05 rows=200 width=164) (actual time=256.315..256.327 rows=3.00 loops=1)
+              Group Key: c.ano
+              Batches: 1  Memory Usage: 32kB
+              Buffers: shared hit=5372
+              ->  CTE Scan on celula c  (cost=0.00..626.22 rows=31311 width=44) (actual time=221.854..252.149 rows=23054.00 loops=1)
+                    Storage: Memory  Maximum Storage: 1338kB
+                    Buffers: shared hit=5372
+        ->  HashAggregate  (cost=1052.43..1061.43 rows=600 width=134) (actual time=8.940..8.949 rows=9.00 loops=1)
+              Group Key: c_1.ano, m.grupo_exposicao
+              Batches: 1  Memory Usage: 49kB
+              Buffers: shared hit=19
+              ->  Hash Join  (cost=30.21..739.32 rows=31311 width=61) (actual time=0.164..4.846 rows=23054.00 loops=1)
+                    Hash Cond: (c_1.cod_municipio = m.cod_ibge)
+                    Buffers: shared hit=19
+                    ->  CTE Scan on celula c_1  (cost=0.00..626.22 rows=31311 width=48) (actual time=0.001..1.349 rows=23054.00 loops=1)
+                          Storage: Memory  Maximum Storage: 1338kB
+                    ->  Hash  (cost=23.98..23.98 rows=498 width=21) (actual time=0.154..0.156 rows=498.00 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 36kB
+                          Buffers: shared hit=19
+                          ->  Seq Scan on dim_municipio m  (cost=0.00..23.98 rows=498 width=21) (actual time=0.027..0.096 rows=498.00 loops=1)
+                                Buffers: shared hit=19
+        ->  Subquery Scan on "*SELECT* 3"  (cost=1358.46..1444.56 rows=3131 width=164) (actual time=11.116..11.165 rows=63.00 loops=1)
+              Buffers: shared hit=111
+              ->  HashAggregate  (cost=1358.46..1413.25 rows=3131 width=172) (actual time=11.114..11.156 rows=63.00 loops=1)
+                    Group Key: c_2.ano, c_2.secao
+                    Batches: 1  Memory Usage: 121kB
+                    Buffers: shared hit=111
+                    ->  Hash Join  (cost=135.78..1092.32 rows=21291 width=94) (actual time=0.550..6.023 rows=23054.00 loops=1)
+                          Hash Cond: (c_2.secao = s.secao)
+                          Buffers: shared hit=111
+                          ->  CTE Scan on celula c_2  (cost=0.00..626.22 rows=31311 width=52) (actual time=0.000..1.338 rows=23054.00 loops=1)
+                                Storage: Memory  Maximum Storage: 1338kB
+                          ->  Hash  (cost=134.08..134.08 rows=136 width=44) (actual time=0.530..0.533 rows=21.00 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                Buffers: shared hit=111
+                                ->  Subquery Scan on s  (cost=131.35..134.08 rows=136 width=44) (actual time=0.517..0.523 rows=21.00 loops=1)
+                                      Buffers: shared hit=111
+                                      ->  HashAggregate  (cost=131.35..132.72 rows=136 width=44) (actual time=0.516..0.520 rows=21.00 loops=1)
+                                            Group Key: dim_cnae.secao, dim_cnae.desc_secao
+                                            Batches: 1  Memory Usage: 40kB
+                                            Buffers: shared hit=111
+                                            ->  Seq Scan on dim_cnae  (cost=0.00..124.57 rows=1357 width=44) (actual time=0.017..0.280 rows=1357.00 loops=1)
+                                                  Buffers: shared hit=111
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.864 ms
+Execution Time: 276.852 ms
