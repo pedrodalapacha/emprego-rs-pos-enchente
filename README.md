@@ -124,7 +124,7 @@ uv run pytest                                # roda os testes
 
 - **Coleta:** 171 arquivos `.7z` do FTP do PDET (57 meses × MOV, FOR e EXC, ~2,9 GB). Cada arquivo é recortado para o RS (UF 43) e guardado em Parquet. O download continua de onde parou se a conexão cair.
 - **Valores líquidos:** para cada competência × município × subclasse, soma `MOV + FOR − EXC`. FOR são declarações entregues fora do prazo, e EXC são exclusões de declarações já enviadas. Cada uma é atribuída à competência a que se refere, não ao mês do arquivo.
-- **Resultado:** 1.468.485 células em `fato_emprego_mensal`. Saldo do RS no período: +290.494 empregos formais. Só em maio e junho de 2024: **−30.573**.
+- **Resultado:** 1.468.619 células em `fato_emprego_mensal`. Saldo do RS no período: +290.494 empregos formais. Só em maio e junho de 2024: **−30.573**.
 - **Setores sem código válido:** só `9999999` ("Não identificado", 8 células) vai para `qualidade_emprego_sem_subclasse`. Ele entra nos totais do estado (`vw_emprego_rs_mensal`), mas não nas análises por setor. Fica fora da `dim_cnae` porque a regra de hierarquia o colocaria na divisão 99 (Organismos Internacionais), um setor real.
 - **Subclasse extinta 8630505:** aparece nos microdados (134 células do CAGED, de jun/2022 a set/2026, e 229 vínculos da RAIS em 2023–2025). Não está na API do IBGE nem no layout do CAGED, mas existe na **estrutura original da CNAE 2.0** (CONCLA, nov/2006) como "Atividade odontológica sem recursos para realização de procedimentos cirúrgicos". Depois ela foi unida à 8630504 "Atividade odontológica", e daí vem o buraco no 05 da classe 86305. Entra na `dim_cnae` com `vigente = false`, origem `CNAE20_ORIGINAL` (migração 007) e a hierarquia da classe 86305 (seção Q). A validação continua em 57/57.
 

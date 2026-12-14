@@ -327,7 +327,7 @@
    "title": "Ferramentas",
    "items": [
     "Python 3.12 com uv; polars, numpy, scipy e psycopg 3",
-    "PostgreSQL 18 em Docker, migrações sql/001–015",
+    "PostgreSQL 18 em Docker, migrações sql/001–016",
     "Power BI Desktop em formato PBIP (texto no Git)",
     "pytest; statsmodels só para conferir a regressão"
    ]
